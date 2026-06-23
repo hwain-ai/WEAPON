@@ -1,0 +1,19 @@
+{
+  "name": "weapon",
+  "version": "0.1.0",
+  "description": "Claude와 Codex에서 쓰는 한국어 우선 개발 workflow skill/plugin 패키지",
+  "type": "module",
+  "scripts": {
+    "test": "node scripts/validate-plugin.mjs"
+  },
+  "keywords": [
+    "skills",
+    "workflow",
+    "codex",
+    "claude-code",
+    "subagent",
+    "worktree",
+    "korean"
+  ],
+  "license": "MIT"
+}

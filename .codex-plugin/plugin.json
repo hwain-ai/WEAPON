@@ -1,0 +1,44 @@
+{
+  "name": "weapon",
+  "version": "0.1.0",
+  "description": "Korean-first coding workflow skills for Codex: planning, TDD, fast task batches, subagents, and worktree merge-back.",
+  "author": {
+    "name": "immortal0900"
+  },
+  "homepage": "https://github.com/immortal0900/weapon",
+  "repository": "https://github.com/immortal0900/weapon",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "planning",
+    "tdd",
+    "subagent",
+    "worktree",
+    "korean"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks-codex.json",
+  "interface": {
+    "displayName": "Weapon",
+    "shortDescription": "한국어 우선 개발 workflow skill 패키지",
+    "longDescription": "Weapon은 계획 수립, TDD, 빠른 task 묶음, subagent 분업, worktree merge-back을 한국어 기본 흐름으로 정리한 Claude+Codex 겸용 skill 패키지입니다.",
+    "developerName": "immortal0900",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "새 기능을 계획부터 구현까지 정리해줘.",
+      "작은 task 여러 개를 /fast-tasks 흐름으로 처리해줘."
+    ],
+    "websiteURL": "https://github.com/immortal0900/weapon",
+    "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "brandColor": "#111827",
+    "composerIcon": "./assets/weapon-small.svg",
+    "logo": "./assets/app-icon.png",
+    "screenshots": []
+  }
+}

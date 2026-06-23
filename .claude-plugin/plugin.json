@@ -1,0 +1,20 @@
+{
+  "name": "weapon",
+  "description": "한국어 우선 개발 workflow 패키지: 계획, TDD, 빠른 task 묶음, subagent 분업, worktree merge-back",
+  "version": "0.1.0",
+  "author": {
+    "name": "immortal0900"
+  },
+  "homepage": "https://github.com/immortal0900/weapon",
+  "repository": "https://github.com/immortal0900/weapon",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "workflow",
+    "production",
+    "safety",
+    "subagent",
+    "worktree",
+    "claude-code"
+  ]
+}
