@@ -99,6 +99,8 @@ const allTextFiles = walk(root).filter((path) =>
   [".md", ".json", ".mjs", ".js", ".txt", ".svg"].some((ext) => path.endsWith(ext))
 );
 
+const markdownFiles = allTextFiles.filter((path) => path.endsWith(".md"));
+
 const forbidden = [
   "https://github.com/obra/superpowers",
   "https://github.com/LonerStayle/js-super",
@@ -110,9 +112,24 @@ const forbidden = [
 for (const path of allTextFiles) {
   const rel = relative(root, path).replaceAll("\\", "/");
   if (rel === "scripts/validate-plugin.mjs" || rel === "NOTICE.md") continue;
+  if (rel.startsWith("docs/parallel-context/")) continue;
   const text = readFileSync(path, "utf8");
   for (const token of forbidden) {
     check(!text.includes(token), `${relative(root, path)}에 금지 문자열이 남아 있습니다: ${token}`);
+  }
+}
+
+for (const path of markdownFiles) {
+  const text = readFileSync(path, "utf8");
+  const dir = dirname(path);
+  const links = text.matchAll(/\[[^\]]+\]\(([^)]+\.md)(#[^)]+)?\)/g);
+  for (const match of links) {
+    const target = match[1];
+    if (/^[a-z]+:\/\//i.test(target) || target.startsWith("mailto:")) continue;
+    check(
+      existsSync(join(dir, target)),
+      `${relative(root, path)}의 markdown 링크 대상이 없습니다: ${target}`
+    );
   }
 }
 

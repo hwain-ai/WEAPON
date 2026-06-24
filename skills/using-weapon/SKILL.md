@@ -3,7 +3,7 @@ name: using-weapon
 description: 세션 시작 시 Weapon의 기본 언어, skill 선택, Claude/Codex 차이를 알려주는 bootstrap skill.
 ---
 
-# Using Weapon
+# Weapon 사용 기준
 
 Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입니다.
 
@@ -14,6 +14,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 3. 사용자 지시가 skill보다 우선입니다.
 4. 모호한 요구사항은 조용히 추측하지 말고, 확인하거나 명시적인 가정을 둡니다.
 5. 작은 일은 가볍게, 되돌리기 어려운 일은 계획과 검증을 강화합니다.
+6. 원본 repo 이름이나 내부 출처 설명은 사용자-facing 본문에 불필요하게 반복하지 않습니다.
 
 ## 언제 무엇을 쓰나
 
@@ -37,6 +38,15 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 - Codex에서는 slash command보다 자연어 요청과 skill 이름을 기준으로 쓰는 것을 권장합니다.
 - subagent 병렬 처리는 실행 환경이 multi-agent 도구를 제공할 때만 가능합니다.
 
+## 작업 크기 판단
+
+작업이 작아 보이면 먼저 `/fast-tasks`로 묶을 수 있는지 봅니다. 하지만 아래 중 하나라도 해당하면 full workflow로 올립니다.
+
+- public API, DB schema, 인증/권한, 결제, 데이터 삭제처럼 실패 비용이 큽니다.
+- task 사이 의존성이 복잡해서 순서가 핵심입니다.
+- 사용자가 방향 선택이나 trade-off 비교를 기대합니다.
+- 변경이 6개월 뒤 유지보수 방식에 영향을 줍니다.
+
 ## 병렬 처리에 대한 기준
 
 병렬 처리는 자동 마법이 아닙니다. 다음 조건을 만족할 때만 나눕니다.
@@ -48,7 +58,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 
 ## Ralph Loop와의 차이
 
-Weapon v1은 Ralph Loop가 아닙니다. Ralph Loop는 같은 prompt를 반복 실행하는 루프에 가깝고, Weapon은 task를 나누고 필요한 skill을 골라 실행하는 workflow입니다.
+Weapon v1은 Ralph Loop가 아닙니다. Ralph Loop는 같은 prompt를 반복 실행하는 루프에 가깝고, Weapon은 task를 나누고 필요한 skill을 골라 실행하는 workflow입니다. 반복 실행으로 우연히 좋아지는 결과보다, 처음부터 task 경계와 검증 기준을 분명히 하는 쪽을 우선합니다.
 
 ## 완료 기준
 

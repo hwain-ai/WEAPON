@@ -1,169 +1,76 @@
-# Root Cause Tracing
+# 근본 원인 추적(Root Cause Tracing)
 
-## Overview
+error가 나타난 위치가 원인인 경우는 드물다. 이 문서는 symptom(증상)이 보인 위치에서 시작해 original trigger(최초 원인)까지 거슬러 올라가는 방법이다.
 
-Bugs often manifest deep in the call stack (git init in wrong directory, file created in wrong location, database opened with wrong path). Your instinct is to fix where the error appears, but that's treating a symptom.
+## 개요
 
-**Core principle:** Trace backward through the call chain until you find the original trigger, then fix at the source.
+깊은 call stack에서 값이 비어 있거나 잘못됐다면, 그 line만 고치지 않는다. 그 값이 어디서 처음 잘못 만들어졌는지 찾는다.
 
-## When to Use
+## 언제 사용하는가
 
-```dot
-digraph when_to_use {
-    "Bug appears deep in stack?" [shape=diamond];
-    "Can trace backwards?" [shape=diamond];
-    "Fix at symptom point" [shape=box];
-    "Trace to original trigger" [shape=box];
-    "BETTER: Also add defense-in-depth" [shape=box];
+사용한다:
 
-    "Bug appears deep in stack?" -> "Can trace backwards?" [label="yes"];
-    "Can trace backwards?" -> "Trace to original trigger" [label="yes"];
-    "Can trace backwards?" -> "Fix at symptom point" [label="no - dead end"];
-    "Trace to original trigger" -> "BETTER: Also add defense-in-depth";
-}
-```
+- error가 낮은 layer에서 터졌지만 입력이 위에서 온 경우
+- `undefined`, 빈 path, 잘못된 config처럼 값이 오염된 경우
+- test pollution(테스트 오염)처럼 누가 state를 바꿨는지 모르는 경우
+- 한 곳을 고쳤는데 비슷한 문제가 다른 곳에서 반복되는 경우
 
-**Use when:**
-- Error happens deep in execution (not at entry point)
-- Stack trace shows long call chain
-- Unclear where invalid data originated
-- Need to find which test/code triggers the problem
+## 추적 절차
 
-## The Tracing Process
+### 1. symptom 관찰
 
-### 1. Observe the Symptom
-```
-Error: git init failed in ~/project/packages/core
-```
+실패 message, stack trace, 잘못된 값을 기록한다.
 
-### 2. Find Immediate Cause
-**What code directly causes this?**
-```typescript
-await execFileAsync('git', ['init'], { cwd: projectDir });
-```
+### 2. 직접 원인 찾기
 
-### 3. Ask: What Called This?
-```typescript
-WorktreeManager.createSessionWorktree(projectDir, sessionId)
-  → called by Session.initializeWorkspace()
-  → called by Session.create()
-  → called by test at Project.create()
-```
+해당 line이 왜 실패했는지 본다. 예: `projectDir`가 빈 문자열이라 path join이 깨졌다.
 
-### 4. Keep Tracing Up
-**What value was passed?**
-- `projectDir = ''` (empty string!)
-- Empty string as `cwd` resolves to `process.cwd()`
-- That's the source code directory!
+### 3. "누가 이 값을 넘겼나?" 묻기
 
-### 5. Find Original Trigger
-**Where did empty string come from?**
-```typescript
-const context = setupCoreTest(); // Returns { tempDir: '' }
-Project.create('name', context.tempDir); // Accessed before beforeEach!
-```
+caller를 찾는다. 값이 전달되는 parameter, return value, shared state를 따라간다.
 
-## Adding Stack Traces
+### 4. 위로 계속 추적
 
-When you can't trace manually, add instrumentation:
+각 단계에서 같은 질문을 반복한다.
+
+- 이 값은 어디서 왔는가?
+- 누가 바꿨는가?
+- 어떤 branch에서 잘못된 값을 허용했는가?
+
+### 5. 최초 trigger 찾기
+
+값이 처음 잘못 만들어지거나 검증 없이 통과한 지점이 root cause다. 그곳을 고친다.
+
+## stack trace 추가
+
+값이 어디서 들어오는지 모르면 임시로 stack trace를 추가한다.
 
 ```typescript
-// Before the problematic operation
-async function gitInit(directory: string) {
-  const stack = new Error().stack;
-  console.error('DEBUG git init:', {
-    directory,
-    cwd: process.cwd(),
-    nodeEnv: process.env.NODE_ENV,
-    stack,
-  });
-
-  await execFileAsync('git', ['init'], { cwd: directory });
-}
+console.trace('projectDir is empty here');
 ```
 
-**Critical:** Use `console.error()` in tests (not logger - may not show)
+단, trace는 원인 찾기용이다. 최종 fix에는 필요한 logging만 남긴다.
 
-**Run and capture:**
-```bash
-npm test 2>&1 | grep 'DEBUG git init'
-```
+## test pollution 찾기
 
-**Analyze stack traces:**
-- Look for test file names
-- Find the line number triggering the call
-- Identify the pattern (same test? same parameter?)
+어떤 test가 state를 오염시키는지 모르면 범위를 반으로 나눠 실행한다.
 
-## Finding Which Test Causes Pollution
+1. 전체 suite에서 실패를 재현한다.
+2. 앞 절반만 실행한다.
+3. 실패하면 앞 절반 안에 원인이 있다.
+4. 실패하지 않으면 뒤 절반을 본다.
+5. 하나의 test가 남을 때까지 반복한다.
 
-If something appears during tests but you don't know which test:
+## 핵심 원칙
 
-Use the bisection script `find-polluter.sh` in this directory:
+**error가 보이는 위치만 고치지 않는다. original trigger를 찾을 때까지 거슬러 올라간다.**
 
-```bash
-./find-polluter.sh '.git' 'src/**/*.test.ts'
-```
+## stack trace 팁
 
-Runs tests one-by-one, stops at first polluter. See script for usage.
+- trace message에 값과 path를 함께 넣는다.
+- 너무 많은 trace를 한 번에 넣지 않는다.
+- trace를 본 뒤에는 제거하거나 의미 있는 error로 바꾼다.
 
-## Real Example: Empty projectDir
+## 실제 영향
 
-**Symptom:** `.git` created in `packages/core/` (source code)
-
-**Trace chain:**
-1. `git init` runs in `process.cwd()` ← empty cwd parameter
-2. WorktreeManager called with empty projectDir
-3. Session.create() passed empty string
-4. Test accessed `context.tempDir` before beforeEach
-5. setupCoreTest() returns `{ tempDir: '' }` initially
-
-**Root cause:** Top-level variable initialization accessing empty value
-
-**Fix:** Made tempDir a getter that throws if accessed before beforeEach
-
-**Also added defense-in-depth:**
-- Layer 1: Project.create() validates directory
-- Layer 2: WorkspaceManager validates not empty
-- Layer 3: NODE_ENV guard refuses git init outside tmpdir
-- Layer 4: Stack trace logging before git init
-
-## Key Principle
-
-```dot
-digraph principle {
-    "Found immediate cause" [shape=ellipse];
-    "Can trace one level up?" [shape=diamond];
-    "Trace backwards" [shape=box];
-    "Is this the source?" [shape=diamond];
-    "Fix at source" [shape=box];
-    "Add validation at each layer" [shape=box];
-    "Bug impossible" [shape=doublecircle];
-    "NEVER fix just the symptom" [shape=octagon, style=filled, fillcolor=red, fontcolor=white];
-
-    "Found immediate cause" -> "Can trace one level up?";
-    "Can trace one level up?" -> "Trace backwards" [label="yes"];
-    "Can trace one level up?" -> "NEVER fix just the symptom" [label="no"];
-    "Trace backwards" -> "Is this the source?";
-    "Is this the source?" -> "Trace backwards" [label="no - keeps going"];
-    "Is this the source?" -> "Fix at source" [label="yes"];
-    "Fix at source" -> "Add validation at each layer";
-    "Add validation at each layer" -> "Bug impossible";
-}
-```
-
-**NEVER fix just where the error appears.** Trace back to find the original trigger.
-
-## Stack Trace Tips
-
-**In tests:** Use `console.error()` not logger - logger may be suppressed
-**Before operation:** Log before the dangerous operation, not after it fails
-**Include context:** Directory, cwd, environment variables, timestamps
-**Capture stack:** `new Error().stack` shows complete call chain
-
-## Real-World Impact
-
-From debugging session (2025-10-03):
-- Found root cause through 5-level trace
-- Fixed at source (getter validation)
-- Added 4 layers of defense
-- 1847 tests passed, zero pollution
+root cause tracing은 같은 bug가 형태만 바꿔 반복되는 일을 줄인다. symptom patch보다 느려 보이지만 전체 시간은 더 짧다.

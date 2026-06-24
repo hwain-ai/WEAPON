@@ -4,7 +4,9 @@
   "description": "Claude와 Codex에서 쓰는 한국어 우선 개발 workflow skill/plugin 패키지",
   "type": "module",
   "scripts": {
-    "test": "node scripts/validate-plugin.mjs"
+    "test": "node scripts/validate-plugin.mjs && node scripts/check-korean-docs.mjs",
+    "validate": "node scripts/validate-plugin.mjs",
+    "check:korean": "node scripts/check-korean-docs.mjs"
   },
   "keywords": [
     "skills",

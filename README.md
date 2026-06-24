@@ -1,18 +1,20 @@
 # Weapon
 
-한국어를 기본 언어로 쓰는 Claude+Codex 개발 workflow 패키지입니다.
+한국어를 기본 언어로 쓰는 Claude+Codex 개발 workflow 패키지입니다. 아이디어가 실제 코드가 되기까지, agent가 혼자 앞서가거나 중요한 결정을 조용히 넘기지 않도록 단계와 검증을 잡아 줍니다.
 
-Weapon은 세 가지를 한곳에 모읍니다.
+Weapon은 기능을 많이 넣는 대신, 실제 개발에서 자주 반복되는 세 순간을 고릅니다.
 
-| 역할 | 언제 쓰나 | 대표 진입점 |
+| 순간 | 왜 필요한가 | 대표 진입점 |
 |---|---|---|
-| 깊게 설계 | 새 기능, 구조 변경, 실패 비용이 큰 결정 | `brainstorming` -> `writing-plans` -> `executing-plans` |
-| 빠르게 처리 | 작은 task 5~15개를 묶어서 처리 | `/fast-tasks` |
-| 안전하게 마무리 | subagent 분업, TDD, 검증, worktree merge-back | `subagent-driven-development`, `/worktree-merge-back` |
+| 깊게 설계 | 새 기능, 구조 변경, 되돌리기 어려운 결정은 바로 구현하면 나중에 비용이 커집니다. | `brainstorming` -> `writing-plans` -> `executing-plans` |
+| 빠르게 처리 | 작은 task 여러 개는 PRD까지 만들기엔 무겁지만, 그냥 채팅으로 던지면 맥락이 사라집니다. | `/fast-tasks` |
+| 안전하게 마무리 | 병렬 작업, TDD, 검증, worktree merge-back은 속도보다 정합성이 먼저입니다. | `subagent-driven-development`, `/worktree-merge-back` |
+
+여기서 skill(상황별 작업 절차), command(`/`로 부르는 짧은 진입점), hook(세션 시작 같은 이벤트에 붙는 자동 연결 장치)은 도구명은 원어로 유지하되 설명은 한국어로 정리합니다.
 
 ## 빠른 사용법
 
-Claude Code에서는 slash command를 사용할 수 있습니다.
+Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 사용할 수 있습니다.
 
 ```text
 /brainstorm
@@ -23,7 +25,7 @@ Claude Code에서는 slash command를 사용할 수 있습니다.
 /grill-me
 ```
 
-Codex에서는 slash command보다 자연어와 skill 이름을 기준으로 쓰는 것을 권장합니다.
+Codex에서는 slash command보다 자연어와 skill 이름을 기준으로 요청하는 편이 안정적입니다.
 
 ```text
 fast-tasks 흐름으로 아래 작은 작업들을 묶어서 처리해줘.
@@ -36,12 +38,12 @@ grilling 방식으로 이 계획을 질문으로 검토해줘.
 - 기본 응답과 문서는 한국어로 작성합니다.
 - 불확실한 결정을 조용히 넘기지 않습니다.
 - 작은 작업은 가볍게, 위험한 작업은 계획과 검증을 강화합니다.
-- 병렬 처리는 자동 마법이 아닙니다. 독립 task이고 subagent를 사용할 수 있을 때만 병렬로 나눕니다.
-- Ralph Loop처럼 같은 prompt를 반복 실행하는 루프가 아닙니다. Weapon의 병렬/분업은 task를 나누고 각 agent에 명확한 context를 주는 방식입니다.
+- 병렬 처리는 자동 마법이 아닙니다. 독립 task이고 subagent(분업 agent)를 사용할 수 있을 때만 나눕니다.
+- Ralph Loop(같은 prompt를 반복 실행하는 루프)처럼 같은 일을 계속 되풀이하지 않습니다. Weapon의 병렬/분업은 task를 나누고 각 agent에 명확한 context를 주는 방식입니다.
 
 ## `/fast-tasks`
 
-`/fast-tasks`는 PRD나 긴 기술설계를 만들기엔 너무 작은 일들을 묶어 처리하는 경로입니다.
+`/fast-tasks`는 PRD(제품 요구사항 문서)나 긴 기술설계를 만들기엔 너무 작은 일들을 한 batch(묶음)로 처리하는 경로입니다. 목적은 “대충 처리”가 아니라 “가벼운 문서 하나로 입력, 영향 파일, 확인 방법을 붙잡아 두기”입니다.
 
 예시:
 
@@ -57,10 +59,23 @@ grilling 방식으로 이 계획을 질문으로 검토해줘.
 동작 흐름:
 
 1. task 목록을 읽습니다.
-2. 각 task마다 필요한 질문을 2~3개까지만 합니다.
+2. 각 task마다 입력, 출력, 제약을 확인하는 질문을 2~3개까지만 합니다.
 3. 단일 `docs/features/YYYY-MM-DD-fast-tasks-<slug>/<slug>-tasks.md`를 만듭니다.
-4. task 간 의존성을 보고 chain과 independent로 나눕니다.
-5. 가능한 환경이면 subagent로 병렬 처리합니다.
+4. task 간 의존성을 보고 `Chain`(순서가 필요한 묶음)과 `Independent`(독립 실행 가능)로 나눕니다.
+5. 가능한 환경이면 subagent로 병렬 처리하고, 마지막에 main agent가 결과와 검증을 합칩니다.
+
+`/fast-tasks`는 자동 발동하지 않습니다. 사용자가 명시적으로 호출했을 때만 쓰며, schema(데이터 구조), public API(외부에 약속된 인터페이스), 인증/결제처럼 실패 비용이 큰 변경은 full workflow로 올립니다.
+
+## `/grill-me`
+
+`/grill-me`는 계획을 바로 칭찬하거나 구현하지 않고, 질문으로 압박 검토하는 경로입니다. 한 번에 질문을 여러 개 던지지 않고, 먼저 코드와 문서에서 확인 가능한 사실을 찾아본 뒤 남은 결정을 하나씩 묻습니다.
+
+각 질문에는 추천 답변을 함께 둡니다.
+
+```text
+질문: 이 변경이 기존 v1 응답을 유지해야 하나요?
+추천: 유지하는 쪽을 권합니다. 모바일 클라이언트가 배포 주기를 따로 가질 수 있기 때문입니다.
+```
 
 ## 설치
 
@@ -72,4 +87,4 @@ skill, command, hook, subagent, worktree, Ralph Loop 차이는 [docs/concepts.md
 
 ## 출처
 
-Weapon은 `superpowers`, `js-super`, `MattPocock_grill_me_skills`의 장점을 선별해 재구성했습니다. 자세한 내용은 [NOTICE.md](NOTICE.md)를 보세요.
+Weapon은 여러 공개 workflow와 개인 plugin 실험에서 검증된 장점을 선별해 한국어 우선 패키지로 재구성했습니다. 자세한 출처와 선별 기준은 [NOTICE.md](NOTICE.md)를 보세요.

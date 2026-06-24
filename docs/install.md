@@ -1,19 +1,19 @@
 # 설치 가이드
 
-## Claude Code
+## Claude Code 설치
 
-private repo 접근 권한이 있는 계정에서 설치합니다.
+private repo(비공개 저장소) 접근 권한이 있는 계정에서 설치합니다.
 
 ```text
 /plugin marketplace add immortal0900/weapon
 /plugin install weapon@weapon
 ```
 
-설치 후 새 세션을 열면 `hooks/session-start`가 `skills/using-weapon/SKILL.md`를 bootstrap context로 넣습니다.
+설치 후 새 세션을 열면 `hooks/session-start`가 `skills/using-weapon/SKILL.md`를 bootstrap context(세션 시작 안내문)로 넣습니다.
 
-## Codex
+## Codex 설치
 
-Codex용 plugin manifest는 `.codex-plugin/plugin.json`입니다.
+Codex용 plugin manifest(설치 메타데이터)는 `.codex-plugin/plugin.json`입니다.
 
 핵심 연결:
 
@@ -24,6 +24,16 @@ Codex용 plugin manifest는 `.codex-plugin/plugin.json`입니다.
 | bootstrap skill | `skills/using-weapon/SKILL.md` |
 
 Codex에서 설치한 뒤 새 세션을 열면 `hooks/session-start-codex`가 한국어 기본 동작과 Weapon skill 사용 규칙을 주입합니다.
+
+## 설치 후 확인
+
+새 세션에서 아래처럼 자연어로 호출해 봅니다.
+
+```text
+using-weapon 기준으로 현재 세션에서 어떤 skill을 쓸 수 있는지 요약해줘.
+```
+
+정상이라면 한국어 기본 응답, 관련 skill 먼저 읽기, 작은 일과 위험한 일을 다르게 다루는 규칙이 안내됩니다.
 
 ## 로컬 검증
 
@@ -47,3 +57,5 @@ npm test
 git ls-remote https://github.com/immortal0900/weapon.git
 git push origin main
 ```
+
+`git push`는 배포 권한을 가진 사용자가 직접 결정합니다. 문서 검증만 필요하면 `npm test`로 충분합니다.

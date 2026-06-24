@@ -7,7 +7,12 @@
 | Hook | 세션 시작 같은 이벤트 때 자동으로 실행되는 연결 장치 | `session-start-codex` |
 | Subagent | 큰 작업을 나눠 맡기는 별도 agent | `subagent-driven-development` |
 | Worktree | 같은 git repo를 별도 폴더에서 병렬 작업하는 방식 | `using-git-worktrees`, `worktree-merge-back` |
+| DAG | task 사이의 선후 관계를 표시한 의존 그래프 | `/fast-tasks`의 병렬화 계획 |
+| Wave | DAG에서 동시에 처리해도 되는 task 묶음 | `wave-subagent-execution` |
+| TDD | 테스트를 먼저 만들고 구현하는 개발 방식 | `test-driven-development` |
 | Ralph Loop | 같은 prompt를 반복 실행하는 루프 | Weapon v1에는 포함하지 않음 |
+
+처음 보면 전부 비슷한 자동화처럼 보이지만, 역할이 다릅니다. command는 문을 여는 리모컨이고, skill은 문을 연 뒤 따라갈 작업 절차입니다. hook은 세션 시작 때 자동으로 붙는 안내문이고, worktree는 같은 repo를 여러 작업대에 나눠 펼쳐 놓는 방식입니다.
 
 ## 자동 병렬 처리에 대한 오해
 
@@ -20,16 +25,27 @@ Weapon은 모든 작업을 자동으로 병렬 처리하지 않습니다.
 3. 현재 실행 환경이 subagent dispatch를 지원해야 합니다.
 4. 병렬 결과를 합치는 main agent가 있어야 합니다.
 
-즉, Weapon은 “병렬 가능성을 판단하고 나눠주는 workflow”이지, 아무 작업이나 자동으로 쪼개는 scheduler가 아닙니다.
+즉, Weapon은 “병렬 가능성을 판단하고 나눠주는 workflow”이지, 아무 작업이나 자동으로 쪼개는 scheduler(작업 배정기)가 아닙니다. 같은 파일을 동시에 바꾸거나 public API를 서로 다른 방향으로 바꾸는 일은 병렬 대상이 아닙니다.
 
 ## `/fast-tasks`와 full workflow 차이
 
 | 항목 | `/fast-tasks` | full workflow |
 |---|---|---|
-| 목적 | 작은 task 여러 개 빠르게 처리 | 기능/구조 변경을 깊게 설계 |
+| 목적 | 작은 task 여러 개를 빠르게 묶어 처리 | 기능/구조 변경을 깊게 설계 |
 | 질문 | task별 2~3개 | 필요한 만큼 깊게 |
-| 산출물 | tasks.md 1개 | 요구사항, 설계, 실행 계획 |
+| 산출물 | `tasks.md` 1개 | 요구사항, 설계, 실행 계획 |
 | 병렬 | 독립 task면 가능 | plan 기반으로 가능 |
 | 위험 관리 | 요약 risk note 중심 | TDD, review, risk/change 기록 강화 |
 
 작은 일은 `/fast-tasks`, 되돌리기 어려운 일은 full workflow를 쓰면 됩니다.
+
+## `grilling`은 무엇이 다른가
+
+`grilling`은 리뷰처럼 결과물을 평가하는 단계가 아니라, 구현 전에 결정 나무를 따라 내려가는 질문형 검토입니다.
+
+- 한 번에 하나만 묻습니다. 질문을 묶으면 답변도 흐려집니다.
+- 코드나 문서에서 찾을 수 있는 사실은 agent가 직접 확인합니다.
+- 각 질문에는 추천 답변을 붙여 사용자가 빈칸에서 시작하지 않게 합니다.
+- 답변이 다음 질문의 전제가 되면 그 의존 관계를 유지합니다.
+
+좋은 `grilling`은 공격적인 말투가 아니라, 애매한 결정을 밖으로 꺼내는 방식입니다.

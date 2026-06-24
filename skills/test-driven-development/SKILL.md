@@ -1,78 +1,82 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: "기능, bug fix, refactoring, 동작 변경을 구현하기 전에 test-first 방식으로 진행할 때 사용한다."
 ---
 
-# Test-Driven Development (TDD)
+# 테스트 주도 개발(Test-Driven Development, TDD)
 
-## Overview
+## 개요
 
-Write the test first. Watch it fail. Write minimal code to pass.
+TDD(Test-Driven Development, 테스트 주도 개발)는 test를 먼저 쓰고, 그 test가 실패하는 것을 본 뒤, 통과에 필요한 최소 code를 작성하는 방식이다.
 
-**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
+**핵심 원칙:** 실패를 직접 보지 않은 test는 올바른 것을 검증하는지 알 수 없다.
 
-**Violating the letter of the rules is violating the spirit of the rules.**
+**규칙의 글자를 피해도 의도를 어기면 같은 위반이다.**
 
-## When to Use
+## 언제 사용하는가
 
-**Always:**
-- New features
-- Bug fixes
-- Refactoring
-- Behavior changes
+**항상 사용:**
 
-**Exceptions (ask your human partner):**
-- Throwaway prototypes
-- Generated code
-- Configuration files
+- 새 feature(기능)
+- bug fix(버그 수정)
+- refactoring(동작을 유지한 구조 개선)
+- behavior change(동작 변경)
 
-Thinking "skip TDD just this once"? Stop. That's rationalization.
+**예외는 사용자에게 먼저 묻는다:**
 
-## The Iron Law
+- 버릴 prototype(실험 코드)
+- generated code(생성 코드)
+- configuration file(설정 파일)
+
+"이번 한 번만 TDD를 건너뛰자"는 생각이 들면 멈춘다. 그건 합리화다.
+
+## 철칙
 
 ```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
+실패하는 test 없이 production code(제품 코드)를 작성하지 않는다
 ```
 
-Write code before the test? Delete it. Start over.
+test 전에 code를 썼다면 삭제하고 다시 시작한다.
 
-**No exceptions:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
+**예외 없음:**
 
-Implement fresh from tests. Period.
+- "참고용"으로 남기지 않는다.
+- test를 쓰면서 "adapt(각색)"하지 않는다.
+- 쳐다보지 않는다.
+- 삭제는 삭제다.
 
-## Red-Green-Refactor
+test에서 새로 구현한다. 여기서 끝이다.
+
+## Red-Green-Refactor(실패-통과-정리)
 
 ```dot
 digraph tdd_cycle {
     rankdir=LR;
-    red [label="RED\nWrite failing test", shape=box, style=filled, fillcolor="#ffcccc"];
-    verify_red [label="Verify fails\ncorrectly", shape=diamond];
-    green [label="GREEN\nMinimal code", shape=box, style=filled, fillcolor="#ccffcc"];
-    verify_green [label="Verify passes\nAll green", shape=diamond];
-    refactor [label="REFACTOR\nClean up", shape=box, style=filled, fillcolor="#ccccff"];
-    next [label="Next", shape=ellipse];
+    red [label="RED\n실패하는 test 작성", shape=box, style=filled, fillcolor="#ffcccc"];
+    verify_red [label="올바르게 실패?", shape=diamond];
+    green [label="GREEN\n최소 구현", shape=box, style=filled, fillcolor="#ccffcc"];
+    verify_green [label="통과?\n전체 green?", shape=diamond];
+    refactor [label="REFACTOR\n정리", shape=box, style=filled, fillcolor="#ccccff"];
+    next [label="다음", shape=ellipse];
 
     red -> verify_red;
-    verify_red -> green [label="yes"];
-    verify_red -> red [label="wrong\nfailure"];
+    verify_red -> green [label="예"];
+    verify_red -> red [label="잘못된\n실패"];
     green -> verify_green;
-    verify_green -> refactor [label="yes"];
-    verify_green -> green [label="no"];
-    refactor -> verify_green [label="stay\ngreen"];
+    verify_green -> refactor [label="예"];
+    verify_green -> green [label="아니오"];
+    refactor -> verify_green [label="green 유지"];
     verify_green -> next;
     next -> red;
 }
 ```
 
-### RED - Write Failing Test
+### RED - 실패하는 test 작성
 
-Write one minimal test showing what should happen.
+원하는 동작 하나를 보여주는 최소 test를 작성한다.
 
 <Good>
+
 ```typescript
 test('retries failed operations 3 times', async () => {
   let attempts = 0;
@@ -88,10 +92,13 @@ test('retries failed operations 3 times', async () => {
   expect(attempts).toBe(3);
 });
 ```
-Clear name, tests real behavior, one thing
+
+이름이 명확하고, 실제 동작을 검증하며, 한 가지를 테스트한다.
+
 </Good>
 
 <Bad>
+
 ```typescript
 test('retry works', async () => {
   const mock = jest.fn()
@@ -102,36 +109,41 @@ test('retry works', async () => {
   expect(mock).toHaveBeenCalledTimes(3);
 });
 ```
-Vague name, tests mock not code
+
+이름이 모호하고, code의 동작보다 mock(가짜 객체)의 호출을 테스트한다.
+
 </Bad>
 
-**Requirements:**
-- One behavior
-- Clear name
-- Real code (no mocks unless unavoidable)
+**요구사항:**
 
-### Verify RED - Watch It Fail
+- 한 test는 한 동작만 다룬다.
+- 이름이 명확해야 한다.
+- 불가피한 경우가 아니면 mock이 아니라 실제 code를 사용한다.
 
-**MANDATORY. Never skip.**
+### RED 검증 - 실패를 직접 보기
+
+**필수다. 건너뛰지 않는다.**
 
 ```bash
 npm test path/to/test.test.ts
 ```
 
-Confirm:
-- Test fails (not errors)
-- Failure message is expected
-- Fails because feature missing (not typos)
+확인할 것:
 
-**Test passes?** You're testing existing behavior. Fix test.
+- test가 실패한다. 단순 error가 아니다.
+- failure message(실패 메시지)가 예상과 맞다.
+- 실패 이유가 feature 부재여야 한다. typo(오타)가 아니어야 한다.
 
-**Test errors?** Fix error, re-run until it fails correctly.
+**test가 통과하면?** 이미 존재하는 동작을 테스트하고 있다. test를 고친다.
 
-### GREEN - Minimal Code
+**test가 error를 내면?** error를 고치고, 올바르게 실패할 때까지 다시 실행한다.
 
-Write simplest code to pass the test.
+### GREEN - 최소 code 작성
+
+test를 통과시키는 가장 단순한 code를 쓴다.
 
 <Good>
+
 ```typescript
 async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
   for (let i = 0; i < 3; i++) {
@@ -144,10 +156,13 @@ async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
   throw new Error('unreachable');
 }
 ```
-Just enough to pass
+
+통과에 필요한 만큼만 구현한다.
+
 </Good>
 
 <Bad>
+
 ```typescript
 async function retryOperation<T>(
   fn: () => Promise<T>,
@@ -160,138 +175,147 @@ async function retryOperation<T>(
   // YAGNI
 }
 ```
-Over-engineered
+
+필요 없는 유연성을 미리 넣은 over-engineering(과잉 설계)이다.
+
 </Bad>
 
-Don't add features, refactor other code, or "improve" beyond the test.
+test가 요구하지 않는 feature, 관련 없는 refactor, "개선"을 추가하지 않는다.
 
-### Verify GREEN - Watch It Pass
+### GREEN 검증 - 통과를 직접 보기
 
-**MANDATORY.**
+**필수다.**
 
 ```bash
 npm test path/to/test.test.ts
 ```
 
-Confirm:
-- Test passes
-- Other tests still pass
-- Output pristine (no errors, warnings)
+확인할 것:
 
-**Test fails?** Fix code, not test.
+- 해당 test가 통과한다.
+- 다른 test도 계속 통과한다.
+- output(출력)이 깨끗하다. error와 warning이 없어야 한다.
 
-**Other tests fail?** Fix now.
+**test가 실패하면?** test가 아니라 code를 고친다.
 
-### REFACTOR - Clean Up
+**다른 test가 실패하면?** 지금 고친다.
 
-After green only:
-- Remove duplication
-- Improve names
-- Extract helpers
+### REFACTOR - 정리
 
-Keep tests green. Don't add behavior.
+green 이후에만 정리한다.
 
-### Repeat
+- duplication(중복)을 제거한다.
+- 이름을 개선한다.
+- helper(도우미 함수)를 추출한다.
 
-Next failing test for next feature.
+test는 계속 green이어야 한다. behavior(동작)는 추가하지 않는다.
 
-## Good Tests
+### 반복
 
-| Quality | Good | Bad |
-|---------|------|-----|
-| **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
-| **Clear** | Name describes behavior | `test('test1')` |
-| **Shows intent** | Demonstrates desired API | Obscures what code should do |
+다음 feature를 위한 다음 failing test(실패하는 test)로 넘어간다.
 
-## Why Order Matters
+## 좋은 test
 
-**"I'll write tests after to verify it works"**
+| 품질 | 좋음 | 나쁨 |
+|---|---|---|
+| **Minimal(최소)** | 한 가지. 이름에 "and"가 있으면 나눈다. | `test('validates email and domain and whitespace')` |
+| **Clear(명확)** | 이름이 behavior를 설명한다. | `test('test1')` |
+| **Intent(의도)** | 원하는 API 사용법을 보여준다. | code가 무엇을 해야 하는지 숨긴다. |
 
-Tests written after code pass immediately. Passing immediately proves nothing:
-- Might test wrong thing
-- Might test implementation, not behavior
-- Might miss edge cases you forgot
-- You never saw it catch the bug
+## 순서가 중요한 이유
 
-Test-first forces you to see the test fail, proving it actually tests something.
+**"작동 확인용으로 test를 나중에 쓰면 되지 않나"**
 
-**"I already manually tested all the edge cases"**
+code 뒤에 쓴 test는 곧바로 통과한다. 바로 통과하는 test는 아무것도 증명하지 못한다.
 
-Manual testing is ad-hoc. You think you tested everything but:
-- No record of what you tested
-- Can't re-run when code changes
-- Easy to forget cases under pressure
-- "It worked when I tried it" ≠ comprehensive
+- 틀린 것을 테스트할 수 있다.
+- behavior가 아니라 implementation detail(구현 세부사항)을 테스트할 수 있다.
+- 구현 중 잊은 edge case(경계 사례)를 놓칠 수 있다.
+- bug를 실제로 잡는지 본 적이 없다.
 
-Automated tests are systematic. They run the same way every time.
+test-first는 실패를 보게 만든다. 그 test가 무언가를 실제로 검증한다는 증거다.
 
-**"Deleting X hours of work is wasteful"**
+**"edge case는 이미 수동으로 다 확인했다"**
 
-Sunk cost fallacy. The time is already gone. Your choice now:
-- Delete and rewrite with TDD (X more hours, high confidence)
-- Keep it and add tests after (30 min, low confidence, likely bugs)
+manual testing(수동 테스트)은 ad-hoc(즉흥적)이다. 다 확인했다고 느껴도 문제가 남는다.
 
-The "waste" is keeping code you can't trust. Working code without real tests is technical debt.
+- 무엇을 테스트했는지 기록이 없다.
+- code가 바뀌면 그대로 다시 실행할 수 없다.
+- 압박을 받으면 사례를 쉽게 잊는다.
+- "내가 해봤을 때 됐다"는 comprehensive(포괄적) 검증이 아니다.
 
-**"TDD is dogmatic, being pragmatic means adapting"**
+automated test(자동화 테스트)는 체계적이다. 매번 같은 방식으로 실행된다.
 
-TDD IS pragmatic:
-- Finds bugs before commit (faster than debugging after)
-- Prevents regressions (tests catch breaks immediately)
-- Documents behavior (tests show how to use code)
-- Enables refactoring (change freely, tests catch breaks)
+**"몇 시간 쓴 code를 삭제하는 건 낭비다"**
 
-"Pragmatic" shortcuts = debugging in production = slower.
+그건 sunk cost fallacy(매몰 비용 오류)다. 이미 쓴 시간은 돌아오지 않는다. 지금 선택지는 둘이다.
 
-**"Tests after achieve the same goals - it's spirit not ritual"**
+- 삭제하고 TDD로 다시 작성한다. 시간이 더 들지만 신뢰도가 높다.
+- 유지하고 나중에 test를 붙인다. 빠르지만 신뢰도가 낮고 bug 가능성이 높다.
 
-No. Tests-after answer "What does this do?" Tests-first answer "What should this do?"
+낭비는 신뢰할 수 없는 code를 유지하는 것이다. 진짜 test 없는 작동 code는 technical debt(기술 부채)다.
 
-Tests-after are biased by your implementation. You test what you built, not what's required. You verify remembered edge cases, not discovered ones.
+**"TDD는 교조적이고, 실용적으로 조정해야 한다"**
 
-Tests-first force edge case discovery before implementing. Tests-after verify you remembered everything (you didn't).
+TDD는 실용적이다.
 
-30 minutes of tests after ≠ TDD. You get coverage, lose proof tests work.
+- commit 전 bug를 찾는다. 나중에 debugging하는 것보다 빠르다.
+- regression(회귀)을 막는다. 깨지면 즉시 test가 알려준다.
+- behavior를 문서화한다. test는 code 사용법을 보여준다.
+- refactoring을 가능하게 한다. test가 깨짐을 잡아준다.
 
-## Common Rationalizations
+"실용적"이라는 shortcut은 production debugging으로 이어지고 더 느리다.
 
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
-| "Already manually tested" | Ad-hoc ≠ systematic. No record, can't re-run. |
-| "Deleting X hours is wasteful" | Sunk cost fallacy. Keeping unverified code is technical debt. |
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
-| "Need to explore first" | Fine. Throw away exploration, start with TDD. |
-| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
-| "TDD will slow me down" | TDD faster than debugging. Pragmatic = test-first. |
-| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
-| "Existing code has no tests" | You're improving it. Add tests for existing code. |
+**"나중에 쓰는 test도 목적은 같지 않나. 형식보다 정신이 중요하지 않나"**
 
-## Red Flags - STOP and Start Over
+아니다. tests-after(나중 테스트)는 "이 code가 무엇을 하는가?"에 답한다. tests-first(먼저 테스트)는 "이 code가 무엇을 해야 하는가?"에 답한다.
 
-- Code before test
-- Test after implementation
-- Test passes immediately
-- Can't explain why test failed
-- Tests added "later"
-- Rationalizing "just this once"
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "It's about spirit not ritual"
-- "Keep as reference" or "adapt existing code"
-- "Already spent X hours, deleting is wasteful"
-- "TDD is dogmatic, I'm being pragmatic"
-- "This is different because..."
+tests-after는 구현에 bias(편향)된다. 요구사항이 아니라 만든 것을 테스트한다. 발견한 edge case가 아니라 기억한 edge case만 검증한다.
 
-**All of these mean: Delete code. Start over with TDD.**
+tests-first는 구현 전에 edge case를 발견하게 만든다. tests-after는 모든 것을 기억했다고 가정한다. 그렇지 않다.
 
-## Example: Bug Fix
+나중에 30분 test를 붙이는 것은 TDD가 아니다. coverage(커버리지)는 얻을 수 있지만, test가 실제로 동작을 잡는다는 증거는 잃는다.
 
-**Bug:** Empty email accepted
+## 흔한 합리화
+
+| 변명 | 현실 |
+|---|---|
+| "너무 단순해서 test 필요 없음" | 단순한 code도 깨진다. test는 30초면 된다. |
+| "나중에 test할게" | 곧바로 통과하는 test는 아무것도 증명하지 못한다. |
+| "나중 test도 같은 목적" | tests-after = "무엇을 하는가?", tests-first = "무엇을 해야 하는가?" |
+| "이미 수동 테스트함" | 즉흥 테스트는 체계가 아니다. 기록도 없고 재실행도 어렵다. |
+| "몇 시간 쓴 걸 지우는 건 낭비" | 매몰 비용이다. 미검증 code를 유지하는 것이 부채다. |
+| "참고로 남기고 test부터 쓸게" | 결국 각색한다. 그건 tests-after다. 삭제는 삭제다. |
+| "먼저 탐색이 필요함" | 괜찮다. 탐색 code는 버리고 TDD로 다시 시작한다. |
+| "test가 어렵다" | design이 불분명한 신호다. 사용하기 쉬운 API로 바꾼다. |
+| "TDD는 느리다" | TDD는 debugging보다 빠르다. 실용은 test-first다. |
+| "수동 테스트가 더 빠르다" | 수동은 edge case를 증명하지 못한다. 변경마다 다시 해야 한다. |
+| "기존 code에 test가 없다" | 지금 개선한다. 기존 동작을 위한 test를 추가한다. |
+
+## Red Flag - 멈추고 다시 시작
+
+- test 전에 code를 썼다.
+- 구현 뒤에 test를 붙였다.
+- test가 즉시 통과했다.
+- 왜 test가 실패했는지 설명하지 못한다.
+- "나중에" test를 추가했다.
+- "이번 한 번만"이라고 합리화한다.
+- "수동으로 이미 테스트했다"고 말한다.
+- "나중 test도 같은 목적"이라고 말한다.
+- "정신이 중요하지 형식은 아니다"라고 말한다.
+- "참고로 남긴다" 또는 "기존 code를 각색한다"고 말한다.
+- "이미 X시간 썼으니 삭제는 낭비"라고 말한다.
+- "TDD는 교조적이고 나는 실용적"이라고 말한다.
+- "이번은 다르다"고 말한다.
+
+**이 중 하나라도 해당하면 code를 삭제하고 TDD로 다시 시작한다.**
+
+## 예시: Bug Fix
+
+**Bug:** 빈 email이 허용된다.
 
 **RED**
+
 ```typescript
 test('rejects empty email', async () => {
   const result = await submitForm({ email: '' });
@@ -299,13 +323,15 @@ test('rejects empty email', async () => {
 });
 ```
 
-**Verify RED**
+**RED 검증**
+
 ```bash
 $ npm test
 FAIL: expected 'Email required', got undefined
 ```
 
 **GREEN**
+
 ```typescript
 function submitForm(data: FormData) {
   if (!data.email?.trim()) {
@@ -315,57 +341,60 @@ function submitForm(data: FormData) {
 }
 ```
 
-**Verify GREEN**
+**GREEN 검증**
+
 ```bash
 $ npm test
 PASS
 ```
 
 **REFACTOR**
-Extract validation for multiple fields if needed.
 
-## Verification Checklist
+여러 field(필드)에 필요해지면 validation(검증)을 추출한다.
 
-Before marking work complete:
+## 검증 체크리스트(Verification Checklist)
 
-- [ ] Every new function/method has a test
-- [ ] Watched each test fail before implementing
-- [ ] Each test failed for expected reason (feature missing, not typo)
-- [ ] Wrote minimal code to pass each test
-- [ ] All tests pass
-- [ ] Output pristine (no errors, warnings)
-- [ ] Tests use real code (mocks only if unavoidable)
-- [ ] Edge cases and errors covered
+작업 완료 표시 전 확인한다.
 
-Can't check all boxes? You skipped TDD. Start over.
+- [ ] 새 function/method마다 test가 있다.
+- [ ] 구현 전에 각 test가 실패하는 것을 봤다.
+- [ ] 각 test가 예상한 이유로 실패했다. feature 부재 때문이지 typo 때문이 아니다.
+- [ ] 각 test를 통과시키는 최소 code를 작성했다.
+- [ ] 모든 test가 통과한다.
+- [ ] output이 깨끗하다. error와 warning이 없다.
+- [ ] test는 실제 code를 사용한다. mock은 불가피할 때만 쓴다.
+- [ ] edge case와 error case를 다뤘다.
 
-## When Stuck
+모든 항목을 체크할 수 없다면 TDD를 건너뛴 것이다. 다시 시작한다.
 
-| Problem | Solution |
-|---------|----------|
-| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
-| Test too complicated | Design too complicated. Simplify interface. |
-| Must mock everything | Code too coupled. Use dependency injection. |
-| Test setup huge | Extract helpers. Still complex? Simplify design. |
+## 막혔을 때
 
-## Debugging Integration
+| 문제 | 해결 |
+|---|---|
+| 어떻게 test할지 모르겠다 | 원하는 API를 먼저 쓰고 assertion(검증문)을 먼저 적는다. 사용자에게 묻는다. |
+| test가 너무 복잡하다 | design이 너무 복잡하다. interface를 단순화한다. |
+| 모든 것을 mock해야 한다 | code가 너무 결합되어 있다. dependency injection(의존성 주입)을 고려한다. |
+| test setup이 거대하다 | helper를 추출한다. 그래도 복잡하면 design을 단순화한다. |
 
-Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
+## Debugging과의 통합
 
-Never fix bugs without a test.
+bug를 찾았으면 그 bug를 재현하는 failing test를 먼저 쓴다. TDD cycle을 따른다. test는 fix를 증명하고 regression을 막는다.
 
-## Testing Anti-Patterns
+test 없이 bug를 고치지 않는다.
 
-When adding mocks or test utilities, read [testing-anti-patterns.md](testing-anti-patterns.md) to avoid common pitfalls:
-- Testing mock behavior instead of real behavior
-- Adding test-only methods to production classes
-- Mocking without understanding dependencies
+## Testing Anti-Patterns(테스트 안티패턴)
 
-## Final Rule
+mock이나 test utility(테스트 도구)를 추가할 때는 [testing-anti-patterns.md](testing-anti-patterns.md)를 읽어 흔한 문제를 피한다.
+
+- 실제 behavior가 아니라 mock behavior를 테스트하는 문제
+- production class(제품 class)에 test 전용 method를 추가하는 문제
+- dependency를 이해하지 않고 mock하는 문제
+
+## 마지막 규칙
 
 ```
-Production code → test exists and failed first
-Otherwise → not TDD
+Production code -> test가 먼저 존재했고, 먼저 실패했어야 한다
+그렇지 않으면 TDD가 아니다
 ```
 
-No exceptions without your human partner's permission.
+사용자 허가 없는 예외는 없다.

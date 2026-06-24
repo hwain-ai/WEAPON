@@ -1,299 +1,150 @@
-# Testing Anti-Patterns
+# Testing Anti-Patterns(테스트 안티패턴)
 
-**Load this reference when:** writing or changing tests, adding mocks, or tempted to add test-only methods to production code.
+TDD를 한다고 해도 test가 잘못되면 안전망이 아니라 장식이 된다. 이 문서는 test가 흔히 망가지는 pattern을 막는다.
 
-## Overview
+## 개요
 
-Tests must verify real behavior, not mock behavior. Mocks are a means to isolate, not the thing being tested.
+test는 production behavior(제품 동작)를 검증해야 한다. mock, test-only method, 불완전한 fake를 검증하면 실제 제품이 깨져도 test가 통과한다.
 
-**Core principle:** Test what the code does, not what the mocks do.
+## 철칙
 
-**Following strict TDD prevents these anti-patterns.**
+1. mock behavior를 테스트하지 않는다.
+2. production class에 test 전용 method를 추가하지 않는다.
+3. dependency 구조를 이해하지 않고 mock하지 않는다.
+4. 불완전한 mock으로 실제 contract를 속이지 않는다.
+5. integration test를 나중 장식으로 붙이지 않는다.
 
-## The Iron Laws
+## 안티패턴 1: mock behavior 테스트
 
-```
-1. NEVER test mock behavior
-2. NEVER add test-only methods to production classes
-3. NEVER mock without understanding dependencies
-```
+나쁨:
 
-## Anti-Pattern 1: Testing Mock Behavior
-
-**The violation:**
 ```typescript
-// ❌ BAD: Testing that the mock exists
-test('renders sidebar', () => {
-  render(<Page />);
-  expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
-});
+expect(mockSidebar).toHaveBeenCalled();
 ```
 
-**Why this is wrong:**
-- You're verifying the mock works, not that the component works
-- Test passes when mock is present, fails when it's not
-- Tells you nothing about real behavior
+이건 page behavior가 아니라 mock 호출 여부를 테스트한다.
 
-**your human partner's correction:** "Are we testing the behavior of a mock?"
+좋음:
 
-**The fix:**
 ```typescript
-// ✅ GOOD: Test real component or don't mock it
-test('renders sidebar', () => {
-  render(<Page />);  // Don't mock sidebar
-  expect(screen.getByRole('navigation')).toBeInTheDocument();
-});
-
-// OR if sidebar must be mocked for isolation:
-// Don't assert on the mock - test Page's behavior with sidebar present
+render(<Page />);
+expect(screen.getByRole('navigation')).toBeVisible();
 ```
 
-### Gate Function
+사용자가 보는 동작을 검증한다.
 
-```
-BEFORE asserting on any mock element:
-  Ask: "Am I testing real component behavior or just mock existence?"
+### Gate Function(차단 기준)
 
-  IF testing mock existence:
-    STOP - Delete the assertion or unmock the component
+mock을 assert하고 있다면 멈춘다.
 
-  Test real behavior instead
-```
+- 이 assert가 실제 사용자 동작을 검증하는가?
+- mock 없이 같은 behavior를 볼 수 있는가?
+- mock 호출 횟수가 제품 요구사항인가?
 
-## Anti-Pattern 2: Test-Only Methods in Production
+아니면 test를 다시 쓴다.
 
-**The violation:**
+## 안티패턴 2: production code에 test-only method 추가
+
+나쁨:
+
 ```typescript
-// ❌ BAD: destroy() only used in tests
-class Session {
-  async destroy() {  // Looks like production API!
-    await this._workspaceManager?.destroyWorkspace(this.id);
-    // ... cleanup
-  }
+class Cache {
+  __resetForTestOnly() {}
 }
-
-// In tests
-afterEach(() => session.destroy());
 ```
 
-**Why this is wrong:**
-- Production class polluted with test-only code
-- Dangerous if accidentally called in production
-- Violates YAGNI and separation of concerns
-- Confuses object lifecycle with entity lifecycle
+test 편의를 위해 제품 API를 오염시킨다.
 
-**The fix:**
+좋음:
+
+- public behavior로 검증한다.
+- 필요하면 dependency injection(의존성 주입)으로 설계를 개선한다.
+- test fixture를 제품 API 밖에 둔다.
+
+### Gate Function(차단 기준)
+
+method 이름에 `test`, `mock`, `resetForTest`가 들어가면 멈춘다. 제품 사용자가 쓰지 않을 API라면 production class에 넣지 않는다.
+
+## 안티패턴 3: dependency를 이해하지 않고 mock
+
+mock은 실제 dependency contract를 알아야 만들 수 있다. 모르면 mock이 거짓말을 한다.
+
+좋음:
+
+1. 실제 dependency의 return shape(반환 형태)를 확인한다.
+2. error case를 확인한다.
+3. 필요한 최소 contract만 mock한다.
+4. 가능하면 실제 lightweight implementation을 쓴다.
+
+### Gate Function(차단 기준)
+
+mock을 만들기 전에 실제 dependency를 읽었는가? 아니면 먼저 읽는다.
+
+## 안티패턴 4: 불완전한 mock
+
+일부 field만 있는 object를 mock으로 넘기면 실제 code path가 검증되지 않을 수 있다.
+
+나쁨:
+
 ```typescript
-// ✅ GOOD: Test utilities handle test cleanup
-// Session has no destroy() - it's stateless in production
-
-// In test-utils/
-export async function cleanupSession(session: Session) {
-  const workspace = session.getWorkspaceInfo();
-  if (workspace) {
-    await workspaceManager.destroyWorkspace(workspace.id);
-  }
-}
-
-// In tests
-afterEach(() => cleanupSession(session));
+const user = { id: '1' } as User;
 ```
 
-### Gate Function
+좋음:
 
-```
-BEFORE adding any method to production class:
-  Ask: "Is this only used by tests?"
-
-  IF yes:
-    STOP - Don't add it
-    Put it in test utilities instead
-
-  Ask: "Does this class own this resource's lifecycle?"
-
-  IF no:
-    STOP - Wrong class for this method
-```
-
-## Anti-Pattern 3: Mocking Without Understanding
-
-**The violation:**
 ```typescript
-// ❌ BAD: Mock breaks test logic
-test('detects duplicate server', () => {
-  // Mock prevents config write that test depends on!
-  vi.mock('ToolCatalog', () => ({
-    discoverAndCacheTools: vi.fn().mockResolvedValue(undefined)
-  }));
-
-  await addServer(config);
-  await addServer(config);  // Should throw - but won't!
-});
+const user = makeUser({ id: '1' });
 ```
 
-**Why this is wrong:**
-- Mocked method had side effect test depended on (writing config)
-- Over-mocking to "be safe" breaks actual behavior
-- Test passes for wrong reason or fails mysteriously
+factory가 실제 contract를 지키게 한다.
 
-**The fix:**
-```typescript
-// ✅ GOOD: Mock at correct level
-test('detects duplicate server', () => {
-  // Mock the slow part, preserve behavior test needs
-  vi.mock('MCPServerManager'); // Just mock slow server startup
+### Gate Function(차단 기준)
 
-  await addServer(config);  // Config written
-  await addServer(config);  // Duplicate detected ✓
-});
-```
+`as SomeType`로 빈 object를 억지 casting하고 있다면 멈춘다. test data builder나 실제 fixture를 만든다.
 
-### Gate Function
+## 안티패턴 5: integration test를 나중에 붙임
 
-```
-BEFORE mocking any method:
-  STOP - Don't mock yet
+unit test가 전부 mock이면 component 사이 연결이 깨져도 모른다. 핵심 흐름은 integration test로 확인한다.
 
-  1. Ask: "What side effects does the real method have?"
-  2. Ask: "Does this test depend on any of those side effects?"
-  3. Ask: "Do I fully understand what this test needs?"
+좋음:
 
-  IF depends on side effects:
-    Mock at lower level (the actual slow/external operation)
-    OR use test doubles that preserve necessary behavior
-    NOT the high-level method the test depends on
+- 사용자의 주요 workflow를 하나 이상 end-to-end 또는 integration으로 검증한다.
+- 외부 service만 boundary에서 대체한다.
+- 내부 module끼리는 가능한 실제로 연결한다.
 
-  IF unsure what test depends on:
-    Run test with real implementation FIRST
-    Observe what actually needs to happen
-    THEN add minimal mocking at the right level
+## mock이 너무 복잡해질 때
 
-  Red flags:
-    - "I'll mock this to be safe"
-    - "This might be slow, better mock it"
-    - Mocking without understanding the dependency chain
-```
+mock setup이 test보다 길다면 design 냄새다.
 
-## Anti-Pattern 4: Incomplete Mocks
+- interface가 너무 넓은가?
+- dependency가 너무 깊은가?
+- function이 너무 많은 일을 하는가?
+- 더 작은 단위로 나눌 수 있는가?
 
-**The violation:**
-```typescript
-// ❌ BAD: Partial mock - only fields you think you need
-const mockResponse = {
-  status: 'success',
-  data: { userId: '123', name: 'Alice' }
-  // Missing: metadata that downstream code uses
-};
+mock을 더 정교하게 만들기보다 design을 단순화한다.
 
-// Later: breaks when code accesses response.metadata.requestId
-```
+## TDD가 이 문제를 막는 이유
 
-**Why this is wrong:**
-- **Partial mocks hide structural assumptions** - You only mocked fields you know about
-- **Downstream code may depend on fields you didn't include** - Silent failures
-- **Tests pass but integration fails** - Mock incomplete, real API complete
-- **False confidence** - Test proves nothing about real behavior
+test를 먼저 쓰면 원하는 API와 behavior를 먼저 생각하게 된다. 구현 뒤에 test를 붙이면 이미 만든 구조에 끌려가 mock과 test-only helper를 만들기 쉽다.
 
-**The Iron Rule:** Mock the COMPLETE data structure as it exists in reality, not just fields your immediate test uses.
+## 빠른 참조
 
-**The fix:**
-```typescript
-// ✅ GOOD: Mirror real API completeness
-const mockResponse = {
-  status: 'success',
-  data: { userId: '123', name: 'Alice' },
-  metadata: { requestId: 'req-789', timestamp: 1234567890 }
-  // All fields real API returns
-};
-```
+| 신호 | 조치 |
+|---|---|
+| mock 호출 횟수를 assert | 사용자-visible behavior로 바꾼다 |
+| production에 test-only method | 제거하고 설계를 바꾼다 |
+| dependency를 안 읽고 mock | 실제 contract를 먼저 확인한다 |
+| `as Type`로 빈 object casting | fixture/builder를 만든다 |
+| mock setup이 과도함 | design을 단순화한다 |
 
-### Gate Function
+## Red Flag - 멈춤 신호
 
-```
-BEFORE creating mock responses:
-  Check: "What fields does the real API response contain?"
+- "mock만 확인하면 충분하다"
+- "test용 method 하나만 추가하자"
+- "실제 dependency는 복잡하니 대충 mock하자"
+- "type error는 casting으로 넘기자"
+- "integration은 나중에"
 
-  Actions:
-    1. Examine actual API response from docs/examples
-    2. Include ALL fields system might consume downstream
-    3. Verify mock matches real response schema completely
+## 결론
 
-  Critical:
-    If you're creating a mock, you must understand the ENTIRE structure
-    Partial mocks fail silently when code depends on omitted fields
-
-  If uncertain: Include all documented fields
-```
-
-## Anti-Pattern 5: Integration Tests as Afterthought
-
-**The violation:**
-```
-✅ Implementation complete
-❌ No tests written
-"Ready for testing"
-```
-
-**Why this is wrong:**
-- Testing is part of implementation, not optional follow-up
-- TDD would have caught this
-- Can't claim complete without tests
-
-**The fix:**
-```
-TDD cycle:
-1. Write failing test
-2. Implement to pass
-3. Refactor
-4. THEN claim complete
-```
-
-## When Mocks Become Too Complex
-
-**Warning signs:**
-- Mock setup longer than test logic
-- Mocking everything to make test pass
-- Mocks missing methods real components have
-- Test breaks when mock changes
-
-**your human partner's question:** "Do we need to be using a mock here?"
-
-**Consider:** Integration tests with real components often simpler than complex mocks
-
-## TDD Prevents These Anti-Patterns
-
-**Why TDD helps:**
-1. **Write test first** → Forces you to think about what you're actually testing
-2. **Watch it fail** → Confirms test tests real behavior, not mocks
-3. **Minimal implementation** → No test-only methods creep in
-4. **Real dependencies** → You see what the test actually needs before mocking
-
-**If you're testing mock behavior, you violated TDD** - you added mocks without watching test fail against real code first.
-
-## Quick Reference
-
-| Anti-Pattern | Fix |
-|--------------|-----|
-| Assert on mock elements | Test real component or unmock it |
-| Test-only methods in production | Move to test utilities |
-| Mock without understanding | Understand dependencies first, mock minimally |
-| Incomplete mocks | Mirror real API completely |
-| Tests as afterthought | TDD - tests first |
-| Over-complex mocks | Consider integration tests |
-
-## Red Flags
-
-- Assertion checks for `*-mock` test IDs
-- Methods only called in test files
-- Mock setup is >50% of test
-- Test fails when you remove mock
-- Can't explain why mock is needed
-- Mocking "just to be safe"
-
-## The Bottom Line
-
-**Mocks are tools to isolate, not things to test.**
-
-If TDD reveals you're testing mock behavior, you've gone wrong.
-
-Fix: Test real behavior or question why you're mocking at all.
+test는 구현 편의를 위한 장식이 아니다. 실제 제품 동작을 깨뜨릴 때 실패해야 한다.

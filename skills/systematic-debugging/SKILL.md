@@ -1,92 +1,97 @@
 ---
 name: systematic-debugging
-description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+description: "bug, test failure, 예상 밖 동작을 만났을 때 fix를 제안하기 전에 근본 원인을 추적할 때 사용한다."
 ---
 
-# Systematic Debugging
+# 체계적 Debugging
 
-## Overview
+## 개요
 
-Random fixes waste time and create new bugs. Quick patches mask underlying issues.
+무작위 fix는 시간을 낭비하고 새 bug를 만든다. 빠른 patch(임시 수정)는 근본 문제를 가린다.
 
-**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
+**핵심 원칙:** fix를 시도하기 전에 항상 root cause(근본 원인)를 찾는다. symptom fix(증상만 가리는 수정)는 실패다.
 
-**Violating the letter of this process is violating the spirit of debugging.**
+**이 절차의 글자를 피해도 debugging의 의도를 어기면 같은 실패다.**
 
-## The Iron Law
+## 철칙
 
 ```
-NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
+root cause investigation(근본 원인 조사) 없이 fix하지 않는다
 ```
 
-If you haven't completed Phase 1, you cannot propose fixes.
+Phase 1을 완료하지 않았다면 fix를 제안할 수 없다.
 
-## When to Use
+## 언제 사용하는가
 
-Use for ANY technical issue:
-- Test failures
-- Bugs in production
-- Unexpected behavior
-- Performance problems
-- Build failures
-- Integration issues
+모든 technical issue(기술 문제)에 사용한다.
 
-**Use this ESPECIALLY when:**
-- Under time pressure (emergencies make guessing tempting)
-- "Just one quick fix" seems obvious
-- You've already tried multiple fixes
-- Previous fix didn't work
-- You don't fully understand the issue
+- test failure(테스트 실패)
+- production bug(운영 bug)
+- unexpected behavior(예상 밖 동작)
+- performance problem(성능 문제)
+- build failure(빌드 실패)
+- integration issue(통합 문제)
 
-**Don't skip when:**
-- Issue seems simple (simple bugs have root causes too)
-- You're in a hurry (rushing guarantees rework)
-- Manager wants it fixed NOW (systematic is faster than thrashing)
+**특히 사용해야 할 때:**
 
-## The Four Phases
+- 시간 압박이 있다. emergency(긴급 상황)는 추측을 유혹한다.
+- "딱 하나만 빠르게 고치자"가 명백해 보인다.
+- 이미 여러 fix를 시도했다.
+- 이전 fix가 작동하지 않았다.
+- 문제를 완전히 이해하지 못했다.
 
-You MUST complete each phase before proceeding to the next.
+**건너뛰지 말아야 할 때:**
 
-### Phase 1: Root Cause Investigation
+- 문제가 단순해 보인다. 단순한 bug에도 root cause가 있다.
+- 급하다. 서두르면 rework(재작업)가 확정된다.
+- 누군가 지금 당장 고치라고 한다. 체계적 접근이 guess-and-check(찍어보기)보다 빠르다.
 
-**BEFORE attempting ANY fix:**
+## 네 단계
 
-1. **Read Error Messages Carefully**
-   - Don't skip past errors or warnings
-   - They often contain the exact solution
-   - Read stack traces completely
-   - Note line numbers, file paths, error codes
+다음 phase로 가기 전에 현재 phase를 완료한다.
 
-2. **Reproduce Consistently**
-   - Can you trigger it reliably?
-   - What are the exact steps?
-   - Does it happen every time?
-   - If not reproducible → gather more data, don't guess
+### Phase 1: 근본 원인 조사(Root Cause Investigation)
 
-3. **Check Recent Changes**
-   - What changed that could cause this?
-   - Git diff, recent commits
-   - New dependencies, config changes
-   - Environmental differences
+**어떤 fix도 시도하기 전에:**
 
-4. **Gather Evidence in Multi-Component Systems**
+1. **Error message를 주의 깊게 읽기**
+   - error나 warning을 대충 넘기지 않는다.
+   - error에는 정확한 해결 단서가 들어 있는 경우가 많다.
+   - stack trace(호출 흐름)를 끝까지 읽는다.
+   - line number, file path, error code를 기록한다.
 
-   **WHEN system has multiple components (CI → build → signing, API → service → database):**
+2. **일관되게 재현하기**
+   - reliably(안정적으로) trigger할 수 있는가?
+   - 정확한 재현 step은 무엇인가?
+   - 매번 발생하는가?
+   - 재현되지 않으면 더 많은 data를 모은다. 추측하지 않는다.
 
-   **BEFORE proposing fixes, add diagnostic instrumentation:**
+3. **최근 변경 확인**
+   - 무엇이 바뀌어서 이 문제가 생길 수 있는가?
+   - git diff, 최근 commit을 확인한다.
+   - 새 dependency, config 변경을 확인한다.
+   - environment(환경) 차이를 확인한다.
+
+4. **Multi-component system에서 evidence 수집**
+
+   system이 여러 component를 가진 경우, 예를 들어 CI -> build -> signing, API -> service -> database라면:
+
+   **fix 제안 전에 diagnostic instrumentation(진단 로그/계측)을 추가한다.**
+
    ```
-   For EACH component boundary:
-     - Log what data enters component
-     - Log what data exits component
-     - Verify environment/config propagation
-     - Check state at each layer
+   각 component boundary(경계)마다:
+     - component로 들어오는 data를 log한다.
+     - component에서 나가는 data를 log한다.
+     - environment/config 전파를 확인한다.
+     - 각 layer(층)의 state를 확인한다.
 
-   Run once to gather evidence showing WHERE it breaks
-   THEN analyze evidence to identify failing component
-   THEN investigate that specific component
+   한 번 실행해 어디서 깨지는지 보여주는 evidence를 모은다.
+   그 evidence를 분석해 실패 component를 찾는다.
+   그 specific component를 조사한다.
    ```
 
-   **Example (multi-layer system):**
+   **예시: multi-layer system**
+
    ```bash
    # Layer 1: Workflow
    echo "=== Secrets available in workflow: ==="
@@ -105,192 +110,199 @@ You MUST complete each phase before proceeding to the next.
    codesign --sign "$IDENTITY" --verbose=4 "$APP"
    ```
 
-   **This reveals:** Which layer fails (secrets → workflow ✓, workflow → build ✗)
+   **이렇게 하면:** 어느 layer가 실패하는지 드러난다. 예: secrets -> workflow는 성공, workflow -> build는 실패.
 
-5. **Trace Data Flow**
+5. **Data flow 추적**
 
-   **WHEN error is deep in call stack:**
+   error가 call stack 깊은 곳에서 발생하면:
 
-   See `root-cause-tracing.md` in this directory for the complete backward tracing technique.
+   이 directory의 `root-cause-tracing.md`에서 backward tracing(역추적) 기법 전체를 읽는다.
 
-   **Quick version:**
-   - Where does bad value originate?
-   - What called this with bad value?
-   - Keep tracing up until you find the source
-   - Fix at source, not at symptom
+   **짧은 버전:**
 
-### Phase 2: Pattern Analysis
+   - 잘못된 value(값)는 어디서 생겼는가?
+   - 누가 이 bad value로 호출했는가?
+   - source(출처)를 찾을 때까지 위로 추적한다.
+   - symptom 위치가 아니라 source에서 고친다.
 
-**Find the pattern before fixing:**
+### Phase 2: 패턴 분석(Pattern Analysis)
 
-1. **Find Working Examples**
-   - Locate similar working code in same codebase
-   - What works that's similar to what's broken?
+**fix 전에 pattern을 찾는다.**
 
-2. **Compare Against References**
-   - If implementing pattern, read reference implementation COMPLETELY
-   - Don't skim - read every line
-   - Understand the pattern fully before applying
+1. **작동하는 예시 찾기**
+   - 같은 codebase에서 비슷하게 작동하는 code를 찾는다.
+   - 깨진 것과 비슷하지만 정상 동작하는 것은 무엇인가?
 
-3. **Identify Differences**
-   - What's different between working and broken?
-   - List every difference, however small
-   - Don't assume "that can't matter"
+2. **Reference와 비교**
+   - pattern을 구현 중이라면 reference implementation(참조 구현)을 끝까지 읽는다.
+   - 대충 훑지 않는다. 모든 줄을 읽는다.
+   - 적용 전에 pattern을 완전히 이해한다.
 
-4. **Understand Dependencies**
-   - What other components does this need?
-   - What settings, config, environment?
-   - What assumptions does it make?
+3. **차이 식별**
+   - 작동하는 것과 깨진 것의 차이는 무엇인가?
+   - 아무리 작아 보여도 모든 차이를 나열한다.
+   - "그건 상관없겠지"라고 가정하지 않는다.
 
-### Phase 3: Hypothesis and Testing
+4. **Dependency 이해**
+   - 어떤 다른 component가 필요한가?
+   - 어떤 setting, config, environment가 필요한가?
+   - 어떤 assumption(가정)을 갖고 있는가?
 
-**Scientific method:**
+### Phase 3: 가설과 검증(Hypothesis and Testing)
 
-1. **Form Single Hypothesis**
-   - State clearly: "I think X is the root cause because Y"
-   - Write it down
-   - Be specific, not vague
+**Scientific method(과학적 방법)로 접근한다.**
 
-2. **Test Minimally**
-   - Make the SMALLEST possible change to test hypothesis
-   - One variable at a time
-   - Don't fix multiple things at once
+1. **단일 hypothesis(가설) 만들기**
+   - "X가 root cause라고 생각한다. 이유는 Y다"를 명확히 말한다.
+   - 적어 둔다.
+   - 구체적으로 쓴다. 모호하게 쓰지 않는다.
 
-3. **Verify Before Continuing**
-   - Did it work? Yes → Phase 4
-   - Didn't work? Form NEW hypothesis
-   - DON'T add more fixes on top
+2. **최소 변경으로 test**
+   - hypothesis를 검증하는 가장 작은 변경만 한다.
+   - 한 번에 변수 하나만 바꾼다.
+   - 여러 fix를 동시에 하지 않는다.
 
-4. **When You Don't Know**
-   - Say "I don't understand X"
-   - Don't pretend to know
-   - Ask for help
-   - Research more
+3. **계속하기 전에 검증**
+   - 작동했는가? 예 -> Phase 4
+   - 작동하지 않았는가? 새 hypothesis를 만든다.
+   - 그 위에 fix를 더 얹지 않는다.
 
-### Phase 4: Implementation
+4. **모를 때**
+   - "X를 이해하지 못했습니다"라고 말한다.
+   - 아는 척하지 않는다.
+   - 도움을 요청한다.
+   - 더 조사한다.
 
-**Fix the root cause, not the symptom:**
+### Phase 4: 구현(Implementation)
 
-1. **Create Failing Test Case**
-   - Simplest possible reproduction
-   - Automated test if possible
-   - One-off test script if no framework
-   - MUST have before fixing
-   - Use the `weapon:test-driven-development` skill for writing proper failing tests
+**symptom이 아니라 root cause를 고친다.**
 
-2. **Implement Single Fix**
-   - Address the root cause identified
-   - ONE change at a time
-   - No "while I'm here" improvements
-   - No bundled refactoring
+1. **Failing test case 만들기**
+   - 가능한 가장 단순한 reproduction(재현)을 만든다.
+   - 가능하면 automated test(자동화 테스트)를 쓴다.
+   - test framework가 없다면 one-off test script(일회성 테스트 스크립트)를 쓴다.
+   - fix 전 반드시 있어야 한다.
+   - 올바른 failing test 작성을 위해 `weapon:test-driven-development` skill을 사용한다.
 
-3. **Verify Fix**
-   - Test passes now?
-   - No other tests broken?
-   - Issue actually resolved?
+2. **단일 fix 구현**
+   - 식별한 root cause를 고친다.
+   - 한 번에 하나의 변경만 한다.
+   - "하는 김에" 개선하지 않는다.
+   - refactoring을 묶어 넣지 않는다.
 
-4. **If Fix Doesn't Work**
-   - STOP
-   - Count: How many fixes have you tried?
-   - If < 3: Return to Phase 1, re-analyze with new information
-   - **If ≥ 3: STOP and question the architecture (step 5 below)**
-   - DON'T attempt Fix #4 without architectural discussion
+3. **Fix 검증**
+   - test가 이제 통과하는가?
+   - 다른 test가 깨지지 않았는가?
+   - issue가 실제로 해결됐는가?
 
-5. **If 3+ Fixes Failed: Question Architecture**
+4. **Fix가 작동하지 않으면**
+   - 멈춘다.
+   - 몇 개의 fix를 시도했는지 센다.
+   - 3개 미만이면 Phase 1로 돌아가 새 정보로 다시 분석한다.
+   - **3개 이상이면 멈추고 architecture(구조)를 의심한다. 아래 5번을 본다.**
+   - architecture 논의 없이 4번째 fix를 시도하지 않는다.
 
-   **Pattern indicating architectural problem:**
-   - Each fix reveals new shared state/coupling/problem in different place
-   - Fixes require "massive refactoring" to implement
-   - Each fix creates new symptoms elsewhere
+5. **3개 이상 fix가 실패했다면 architecture를 의심한다**
 
-   **STOP and question fundamentals:**
-   - Is this pattern fundamentally sound?
-   - Are we "sticking with it through sheer inertia"?
-   - Should we refactor architecture vs. continue fixing symptoms?
+   **architecture 문제를 가리키는 pattern:**
 
-   **Discuss with your human partner before attempting more fixes**
+   - fix마다 다른 곳의 shared state(공유 상태), coupling(결합), 새 문제가 드러난다.
+   - fix를 구현하려면 massive refactoring(대규모 구조 변경)이 필요하다.
+   - fix마다 다른 symptom이 생긴다.
 
-   This is NOT a failed hypothesis - this is a wrong architecture.
+   **멈추고 근본을 질문한다.**
 
-## Red Flags - STOP and Follow Process
+   - 이 pattern 자체가 타당한가?
+   - inertia(관성) 때문에 계속 붙잡고 있는가?
+   - symptom을 계속 고칠 게 아니라 architecture를 refactor해야 하는가?
 
-If you catch yourself thinking:
-- "Quick fix for now, investigate later"
-- "Just try changing X and see if it works"
-- "Add multiple changes, run tests"
-- "Skip the test, I'll manually verify"
-- "It's probably X, let me fix that"
-- "I don't fully understand but this might work"
-- "Pattern says X but I'll adapt it differently"
-- "Here are the main problems: [lists fixes without investigation]"
-- Proposing solutions before tracing data flow
-- **"One more fix attempt" (when already tried 2+)**
-- **Each fix reveals new problem in different place**
+   추가 fix 전에 사용자와 논의한다.
 
-**ALL of these mean: STOP. Return to Phase 1.**
+   이건 실패한 hypothesis가 아니라 잘못된 architecture일 수 있다.
 
-**If 3+ fixes failed:** Question the architecture (see Phase 4.5)
+## Red Flag - 멈추고 절차로 돌아가기
 
-## your human partner's Signals You're Doing It Wrong
+아래 생각이 들면 멈춘다.
 
-**Watch for these redirections:**
-- "Is that not happening?" - You assumed without verifying
-- "Will it show us...?" - You should have added evidence gathering
-- "Stop guessing" - You're proposing fixes without understanding
-- "Ultra-think this" - Question fundamentals, not just symptoms
-- "We're stuck?" (frustrated) - Your approach isn't working
+- "일단 quick fix하고 나중에 조사하자"
+- "X만 바꿔보고 되는지 보자"
+- "여러 변경을 넣고 test를 돌리자"
+- "test는 건너뛰고 수동으로 확인하자"
+- "아마 X일 테니 고치자"
+- "완전히 이해하진 못하지만 이게 될 것 같다"
+- "pattern은 X지만 조금 다르게 적용하자"
+- "주요 문제는 이거다"라고 investigation 없이 fix 목록을 제안한다.
+- data flow 추적 전에 solution을 제안한다.
+- **이미 2개 이상 시도했는데 "한 번만 더"라고 생각한다.**
+- **fix마다 다른 곳의 새 문제가 드러난다.**
 
-**When you see these:** STOP. Return to Phase 1.
+**전부 Phase 1로 돌아가라는 신호다.**
 
-## Common Rationalizations
+**3개 이상 fix가 실패했다면:** Phase 4.5의 architecture 질문으로 간다.
 
-| Excuse | Reality |
-|--------|---------|
-| "Issue is simple, don't need process" | Simple issues have root causes too. Process is fast for simple bugs. |
-| "Emergency, no time for process" | Systematic debugging is FASTER than guess-and-check thrashing. |
-| "Just try this first, then investigate" | First fix sets the pattern. Do it right from the start. |
-| "I'll write test after confirming fix works" | Untested fixes don't stick. Test first proves it. |
-| "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
-| "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
-| "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after 2+ failures) | 3+ failures = architectural problem. Question pattern, don't fix again. |
+## 사용자가 보내는 "지금 잘못하고 있다" 신호
 
-## Quick Reference
+다음 redirection(방향 수정)을 보면 주의한다.
 
-| Phase | Key Activities | Success Criteria |
-|-------|---------------|------------------|
-| **1. Root Cause** | Read errors, reproduce, check changes, gather evidence | Understand WHAT and WHY |
-| **2. Pattern** | Find working examples, compare | Identify differences |
-| **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |
-| **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |
+- "그게 안 일어나고 있다는 뜻인가요?" - 검증 없이 가정했다.
+- "그걸 보여줄 수 있나요?" - evidence gathering이 필요했다.
+- "추측하지 마세요" - 이해 없이 fix를 제안했다.
+- "더 깊게 생각해 보세요" - symptom이 아니라 근본을 봐야 한다.
+- "막힌 건가요?" - 접근이 작동하지 않는다.
 
-## When Process Reveals "No Root Cause"
+이 신호를 보면 멈추고 Phase 1로 돌아간다.
 
-If systematic investigation reveals issue is truly environmental, timing-dependent, or external:
+## 흔한 합리화
 
-1. You've completed the process
-2. Document what you investigated
-3. Implement appropriate handling (retry, timeout, error message)
-4. Add monitoring/logging for future investigation
+| 변명 | 현실 |
+|---|---|
+| "문제가 단순하니 절차가 필요 없음" | 단순한 issue에도 root cause가 있다. 절차는 단순 bug에 더 빠르다. |
+| "긴급하니 절차를 할 시간이 없음" | 체계적 debugging이 guess-and-check보다 빠르다. |
+| "이것만 먼저 해보고 나중에 조사" | 첫 fix가 전체 흐름을 만든다. 처음부터 제대로 한다. |
+| "fix 확인 후 test를 쓰겠다" | test 없는 fix는 남지 않는다. test-first가 증명한다. |
+| "여러 fix를 한 번에 하면 빠름" | 무엇이 작동했는지 분리할 수 없다. 새 bug를 만든다. |
+| "reference가 길어서 pattern만 적당히 적용" | 부분 이해는 bug를 보장한다. 끝까지 읽는다. |
+| "문제가 보였으니 바로 고치겠다" | symptom을 봤다는 것과 root cause를 이해했다는 것은 다르다. |
+| "2개 넘게 실패했지만 한 번만 더" | 3개 이상 실패는 architecture 문제 신호다. 또 fix하지 말고 pattern을 의심한다. |
 
-**But:** 95% of "no root cause" cases are incomplete investigation.
+## 빠른 참조(Quick Reference)
 
-## Supporting Techniques
+| Phase | 핵심 활동 | 성공 기준 |
+|---|---|---|
+| **1. Root Cause** | error 읽기, 재현, 변경 확인, evidence 수집 | 무엇이 왜 깨졌는지 이해 |
+| **2. Pattern** | 작동 예시 찾기, 비교 | 차이 식별 |
+| **3. Hypothesis** | 가설 만들기, 최소 검증 | 확인되었거나 새 가설 확보 |
+| **4. Implementation** | test 만들기, fix, 검증 | bug 해결, test 통과 |
 
-These techniques are part of systematic debugging and available in this directory:
+## 절차가 "root cause 없음"을 보여줄 때
 
-- **`root-cause-tracing.md`** - Trace bugs backward through call stack to find original trigger
-- **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause
-- **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling
+체계적 조사 결과 issue가 정말 environment, timing, external system 때문에 생긴다면:
 
-**Related skills:**
-- **weapon:test-driven-development** - For creating failing test case (Phase 4, Step 1)
-- **weapon:verification-before-completion** - Verify fix worked before claiming success
+1. 절차를 완료한 것이다.
+2. 무엇을 조사했는지 문서화한다.
+3. 적절한 handling(재시도, timeout, error message)을 구현한다.
+4. 다음 조사를 위한 monitoring/logging을 추가한다.
 
-## Real-World Impact
+**하지만:** "root cause 없음" 사례의 95%는 조사가 덜 된 것이다.
 
-From debugging sessions:
-- Systematic approach: 15-30 minutes to fix
-- Random fixes approach: 2-3 hours of thrashing
-- First-time fix rate: 95% vs 40%
-- New bugs introduced: Near zero vs common
+## 보조 기법(Supporting Techniques)
+
+이 directory의 기법들은 systematic debugging의 일부다.
+
+- **`root-cause-tracing.md`** - call stack을 거꾸로 따라가 original trigger(최초 원인)를 찾는다.
+- **`defense-in-depth.md`** - root cause를 찾은 뒤 여러 layer에 validation을 추가한다.
+- **`condition-based-waiting.md`** - 임의 timeout을 condition polling(조건 기반 대기)으로 바꾼다.
+
+**관련 skill:**
+
+- **`weapon:test-driven-development`** - Phase 4 Step 1의 failing test 작성
+- **`weapon:verification-before-completion`** - 성공 주장 전 fix 검증
+
+## 실제 영향
+
+debugging session에서 반복 확인된 차이:
+
+- 체계적 접근: 15-30분 안에 fix
+- 무작위 fix 접근: 2-3시간의 thrashing(헛도는 반복)
+- first-time fix rate(첫 수정 성공률): 95% vs 40%
+- 새 bug 유입: 거의 없음 vs 흔함

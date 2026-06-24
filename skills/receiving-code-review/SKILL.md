@@ -1,213 +1,226 @@
 ---
 name: receiving-code-review
-description: Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verification, not performative agreement or blind implementation
+description: "code review feedback을 받았을 때, 특히 feedback이 불명확하거나 기술적으로 의심스러울 때 사용한다. 맹목적 수용이 아니라 검증과 판단이 필요하다."
 ---
 
-# Code Review Reception
+# Code Review 받기
 
-## Overview
+## 개요
 
-Code review requires technical evaluation, not emotional performance.
+code review(코드 리뷰)는 감정적 동의가 아니라 기술적 평가다.
 
-**Core principle:** Verify before implementing. Ask before assuming. Technical correctness over social comfort.
+**핵심 원칙:** 구현 전에 검증한다. 가정하기 전에 묻는다. 사회적 편안함보다 기술적 정확성이 우선이다.
 
-## The Response Pattern
-
-```
-WHEN receiving code review feedback:
-
-1. READ: Complete feedback without reacting
-2. UNDERSTAND: Restate requirement in own words (or ask)
-3. VERIFY: Check against codebase reality
-4. EVALUATE: Technically sound for THIS codebase?
-5. RESPOND: Technical acknowledgment or reasoned pushback
-6. IMPLEMENT: One item at a time, test each
-```
-
-## Forbidden Responses
-
-**NEVER:**
-- "You're absolutely right!" (explicit instruction-file violation)
-- "Great point!" / "Excellent feedback!" (performative)
-- "Let me implement that now" (before verification)
-
-**INSTEAD:**
-- Restate the technical requirement
-- Ask clarifying questions
-- Push back with technical reasoning if wrong
-- Just start working (actions > words)
-
-## Handling Unclear Feedback
+## 응답 pattern
 
 ```
-IF any item is unclear:
-  STOP - do not implement anything yet
-  ASK for clarification on unclear items
+code review feedback을 받으면:
 
-WHY: Items may be related. Partial understanding = wrong implementation.
+1. READ: 반응하기 전에 feedback 전체를 읽는다.
+2. UNDERSTAND: 요구사항을 자기 말로 다시 설명하거나 질문한다.
+3. VERIFY: codebase reality(실제 코드 상태)와 대조한다.
+4. EVALUATE: 이 codebase에서 기술적으로 맞는가?
+5. RESPOND: 기술적 acknowledgment(확인) 또는 근거 있는 pushback(반박)
+6. IMPLEMENT: 한 항목씩 구현하고 각각 test한다.
 ```
 
-**Example:**
-```
-your human partner: "Fix 1-6"
-You understand 1,2,3,6. Unclear on 4,5.
+## 금지 응답
 
-❌ WRONG: Implement 1,2,3,6 now, ask about 4,5 later
-✅ RIGHT: "I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding."
-```
+**쓰지 않는다:**
 
-## Source-Specific Handling
+- "당신 말이 완전히 맞습니다!" (명시적 instruction 위반)
+- "좋은 지적입니다!" / "훌륭한 feedback입니다!" (performative agreement, 보여주기식 동의)
+- "지금 바로 구현하겠습니다" (검증 전 구현 약속)
 
-### From your human partner
-- **Trusted** - implement after understanding
-- **Still ask** if scope unclear
-- **No performative agreement**
-- **Skip to action** or technical acknowledgment
+**대신:**
 
-### From External Reviewers
-```
-BEFORE implementing:
-  1. Check: Technically correct for THIS codebase?
-  2. Check: Breaks existing functionality?
-  3. Check: Reason for current implementation?
-  4. Check: Works on all platforms/versions?
-  5. Check: Does reviewer understand full context?
+- 기술 요구사항을 다시 말한다.
+- 명확화 질문을 한다.
+- 틀렸다면 기술적 근거로 pushback한다.
+- 말보다 행동으로 바로 작업한다.
 
-IF suggestion seems wrong:
-  Push back with technical reasoning
-
-IF can't easily verify:
-  Say so: "I can't verify this without [X]. Should I [investigate/ask/proceed]?"
-
-IF conflicts with your human partner's prior decisions:
-  Stop and discuss with your human partner first
-```
-
-**your human partner's rule:** "External feedback - be skeptical, but check carefully"
-
-## YAGNI Check for "Professional" Features
+## 불명확한 feedback 처리
 
 ```
-IF reviewer suggests "implementing properly":
-  grep codebase for actual usage
+어떤 항목이라도 불명확하면:
+  멈춘다. 아직 아무것도 구현하지 않는다.
+  불명확한 항목에 대해 clarification(명확화)을 요청한다.
 
-  IF unused: "This endpoint isn't called. Remove it (YAGNI)?"
-  IF used: Then implement properly
+이유: 항목들은 서로 관련되어 있을 수 있다.
+부분 이해는 잘못된 구현으로 이어진다.
 ```
 
-**your human partner's rule:** "You and reviewer both report to me. If we don't need this feature, don't add it."
-
-## Implementation Order
+**예시:**
 
 ```
-FOR multi-item feedback:
-  1. Clarify anything unclear FIRST
-  2. Then implement in this order:
-     - Blocking issues (breaks, security)
-     - Simple fixes (typos, imports)
-     - Complex fixes (refactoring, logic)
-  3. Test each fix individually
-  4. Verify no regressions
+사용자: "1-6번 고쳐줘"
+당신은 1,2,3,6은 이해했고 4,5는 불명확하다.
+
+나쁨: 1,2,3,6을 먼저 구현하고 4,5는 나중에 묻는다.
+좋음: "1,2,3,6은 이해했습니다. 진행 전에 4와 5를 명확히 해야 합니다."
 ```
 
-## When To Push Back
+## Source별 처리
 
-Push back when:
-- Suggestion breaks existing functionality
-- Reviewer lacks full context
-- Violates YAGNI (unused feature)
-- Technically incorrect for this stack
-- Legacy/compatibility reasons exist
-- Conflicts with your human partner's architectural decisions
+### 사용자로부터 온 feedback
 
-**How to push back:**
-- Use technical reasoning, not defensiveness
-- Ask specific questions
-- Reference working tests/code
-- Involve your human partner if architectural
+- 신뢰하되, 이해한 뒤 구현한다.
+- scope가 불명확하면 여전히 질문한다.
+- performative agreement를 하지 않는다.
+- 바로 행동하거나 기술적으로 확인한다.
 
-**If you're uncomfortable pushing back out loud:** Name that tension, then tell your partner about the issue you've seen. They'll appreciate your honesty.
+### 외부 reviewer로부터 온 feedback
 
-## Acknowledging Correct Feedback
-
-When feedback IS correct:
 ```
-✅ "Fixed. [Brief description of what changed]"
-✅ "Good catch - [specific issue]. Fixed in [location]."
-✅ [Just fix it and show in the code]
+구현 전에:
+  1. 이 codebase에서 기술적으로 맞는가?
+  2. 기존 기능을 깨뜨리는가?
+  3. 현재 구현에 이유가 있는가?
+  4. 모든 platform/version에서 작동하는가?
+  5. reviewer가 전체 context를 이해하고 있는가?
 
-❌ "You're absolutely right!"
-❌ "Great point!"
-❌ "Thanks for catching that!"
-❌ "Thanks for [anything]"
-❌ ANY gratitude expression
+suggestion(제안)이 틀린 것 같으면:
+  기술적 이유로 pushback한다.
+
+쉽게 검증할 수 없으면:
+  "X 없이는 검증할 수 없습니다. 조사할까요, 물어볼까요, 아니면 진행할까요?"라고 말한다.
+
+사용자의 prior decision(이전 결정)과 충돌하면:
+  멈추고 사용자와 먼저 논의한다.
 ```
 
-**Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
+**사용자 규칙:** "External feedback은 신중하게 의심하되, 꼼꼼히 확인한다."
 
-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
+## "제대로 구현" 제안에 대한 YAGNI 점검
 
-## Gracefully Correcting Your Pushback
-
-If you pushed back and were wrong:
 ```
-✅ "You were right - I checked [X] and it does [Y]. Implementing now."
-✅ "Verified this and you're correct. My initial understanding was wrong because [reason]. Fixing."
+reviewer가 "properly 구현"을 제안하면:
+  codebase에서 실제 usage(사용처)를 검색한다.
 
-❌ Long apology
-❌ Defending why you pushed back
-❌ Over-explaining
+  사용처 없음: "이 endpoint는 호출되지 않습니다. YAGNI로 제거할까요?"
+  사용처 있음: 제대로 구현한다.
 ```
 
-State the correction factually and move on.
+**사용자 규칙:** "Agent와 reviewer는 모두 사용자에게 보고한다. 필요 없는 feature는 추가하지 않는다."
 
-## Common Mistakes
+## 구현 순서
 
-| Mistake | Fix |
-|---------|-----|
-| Performative agreement | State requirement or just act |
-| Blind implementation | Verify against codebase first |
-| Batch without testing | One at a time, test each |
-| Assuming reviewer is right | Check if breaks things |
-| Avoiding pushback | Technical correctness > comfort |
-| Partial implementation | Clarify all items first |
-| Can't verify, proceed anyway | State limitation, ask for direction |
-
-## Real Examples
-
-**Performative Agreement (Bad):**
 ```
-Reviewer: "Remove legacy code"
-❌ "You're absolutely right! Let me remove that..."
+여러 feedback 항목이 있으면:
+  1. 먼저 불명확한 것을 모두 명확히 한다.
+  2. 그다음 아래 순서로 구현한다.
+     - Blocking issue(깨짐, security)
+     - Simple fix(typo, import)
+     - Complex fix(refactoring, logic)
+  3. 각 fix를 개별 test한다.
+  4. regression이 없는지 검증한다.
 ```
 
-**Technical Verification (Good):**
+## Pushback해야 할 때
+
+다음 경우에는 pushback한다.
+
+- suggestion이 기존 기능을 깨뜨린다.
+- reviewer가 전체 context를 모른다.
+- YAGNI를 위반한다. 사용되지 않는 feature다.
+- 이 stack(기술 스택)에서는 기술적으로 틀렸다.
+- legacy/compatibility(호환성) 이유가 있다.
+- 사용자의 architecture decision과 충돌한다.
+
+**pushback 방식:**
+
+- 방어적으로 말하지 말고 기술적 근거를 제시한다.
+- 구체적인 질문을 한다.
+- 작동하는 test/code를 참조한다.
+- architecture 이슈라면 사용자를 참여시킨다.
+
+pushback을 말하기 불편하면 그 긴장을 인정하고, 본 이슈를 사용자에게 말한다. 솔직한 보고가 더 낫다.
+
+## 맞는 feedback 인정하기
+
+feedback이 맞으면:
+
 ```
-Reviewer: "Remove legacy code"
-✅ "Checking... build target is 10.15+, this API needs 13+. Need legacy for backward compat. Current impl has wrong bundle ID - fix it or drop pre-13 support?"
+좋음: "수정했습니다. [무엇이 바뀌었는지 짧게]"
+좋음: "[specific issue]를 확인했고 [location]에서 수정했습니다."
+좋음: 그냥 고치고 code로 보여준다.
+
+나쁨: "당신 말이 완전히 맞습니다!"
+나쁨: "좋은 지적입니다!"
+나쁨: "잡아주셔서 감사합니다!"
+나쁨: "감사합니다" 류의 표현
 ```
 
-**YAGNI (Good):**
+**감사 표현을 피하는 이유:** 행동이 답이다. code 자체가 feedback을 들었다는 증거다.
+
+"감사합니다"를 쓰려는 순간 지운다. 대신 fix를 말한다.
+
+## Pushback이 틀렸을 때 정정하기
+
+pushback했는데 내가 틀렸다면:
+
 ```
-Reviewer: "Implement proper metrics tracking with database, date filters, CSV export"
-✅ "Grepped codebase - nothing calls this endpoint. Remove it (YAGNI)? Or is there usage I'm missing?"
+좋음: "확인해 보니 맞았습니다. [X]가 [Y]처럼 동작합니다. 지금 구현하겠습니다."
+좋음: "검증 결과 reviewer가 맞았습니다. 제 초기 이해가 틀린 이유는 [reason]입니다. 수정하겠습니다."
+
+나쁨: 긴 사과
+나쁨: 왜 pushback했는지 방어
+나쁨: 과한 설명
 ```
 
-**Unclear Item (Good):**
+사실을 말하고 이동한다.
+
+## 흔한 실수
+
+| 실수 | 수정 |
+|---|---|
+| 보여주기식 동의 | requirement를 말하거나 바로 행동한다. |
+| 맹목적 구현 | codebase와 먼저 대조한다. |
+| test 없이 batch 처리 | 한 번에 하나씩, 각각 test한다. |
+| reviewer가 무조건 맞다고 가정 | 깨지는지 확인한다. |
+| pushback 회피 | 기술적 정확성이 편안함보다 우선이다. |
+| 부분 구현 | 먼저 모든 항목을 명확히 한다. |
+| 검증 불가인데 진행 | 한계를 말하고 방향을 묻는다. |
+
+## 실제 예시
+
+**Performative Agreement(나쁨):**
+
 ```
-your human partner: "Fix items 1-6"
-You understand 1,2,3,6. Unclear on 4,5.
-✅ "Understand 1,2,3,6. Need clarification on 4 and 5 before implementing."
+Reviewer: "legacy code 제거하세요"
+나쁨: "당신 말이 완전히 맞습니다! 제거하겠습니다..."
 ```
 
-## GitHub Thread Replies
+**Technical Verification(좋음):**
 
-When replying to inline review comments on GitHub, reply in the comment thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`), not as a top-level PR comment.
+```
+Reviewer: "legacy code 제거하세요"
+좋음: "확인 중입니다. build target은 10.15+이고 이 API는 13+가 필요합니다. backward compat에는 legacy가 필요합니다. 현재 구현은 bundle ID가 틀렸습니다. ID를 고칠까요, 아니면 pre-13 지원을 제거할까요?"
+```
 
-## The Bottom Line
+**YAGNI(좋음):**
 
-**External feedback = suggestions to evaluate, not orders to follow.**
+```
+Reviewer: "metrics tracking을 database, date filter, CSV export까지 제대로 구현하세요"
+좋음: "codebase를 검색했는데 이 endpoint를 호출하는 곳이 없습니다. YAGNI로 제거할까요? 제가 놓친 사용처가 있나요?"
+```
 
-Verify. Question. Then implement.
+**불명확한 항목(좋음):**
 
-No performative agreement. Technical rigor always.
+```
+사용자: "1-6번 고쳐줘"
+당신은 1,2,3,6은 이해했고 4,5는 불명확하다.
+좋음: "1,2,3,6은 이해했습니다. 구현 전에 4와 5를 명확히 해야 합니다."
+```
+
+## GitHub thread 답글
+
+GitHub의 inline review comment(라인별 리뷰 댓글)에 답할 때는 PR 최상위 댓글이 아니라 해당 thread(스레드)에 답한다. 예: `gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`
+
+## 결론
+
+**External feedback은 평가할 suggestion이지, 그대로 따라야 하는 명령이 아니다.**
+
+검증한다. 질문한다. 그다음 구현한다.
+
+보여주기식 동의는 하지 않는다. 항상 기술적 엄밀함을 우선한다.

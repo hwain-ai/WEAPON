@@ -1,51 +1,61 @@
-# Codex Tool Mapping
+# Codex 도구 대응표
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On Codex these resolve to the tools below.
+Weapon skill은 "파일 읽기", "subagent dispatch", "todo 생성"처럼 행동 중심으로 말합니다. Codex에서는 그 행동이 아래 도구로 대응됩니다.
 
-| Action skills request | Codex equivalent |
-|----------------------|------------------|
-| Read a file | `shell` (e.g., `cat`, `head`, `tail`) — Codex reads files via shell |
-| Create / edit / delete a file | `apply_patch` (structured diff for create, update, delete) |
-| Run a shell command | `shell` |
-| Search file contents | `shell` (e.g., `grep`, `rg`) |
-| Find files by name | `shell` (e.g., `find`, `ls`) |
-| Fetch a URL | `shell` with `curl` / `wget` — Codex has no native fetch tool |
-| Search the web | `web_search` (enabled by default; configurable in `config.toml` via the top-level `web_search` setting — `live`, `cached`, or `disabled`) |
-| Invoke a skill | Skills load natively — just follow the instructions |
-| Dispatch a subagent (`Subagent (general-purpose):` template) | `spawn_agent` (see [Subagent dispatch requires multi-agent support](#subagent-dispatch-requires-multi-agent-support)) |
-| Multiple parallel dispatches | Multiple `spawn_agent` calls in one response |
-| Wait for subagent result | `wait_agent` |
-| Free up subagent slot when done | `close_agent` |
-| Task tracking ("create a todo", "mark complete") | `update_plan` |
+## 도구
 
-## Instructions file
+| skill이 요구하는 행동 | Codex 대응 |
+|---|---|
+| 파일 읽기 | `shell` (예: `cat`, `head`, `tail`, PowerShell `Get-Content`) |
+| 파일 생성, 수정, 삭제 | `apply_patch` |
+| shell command 실행 | `shell` |
+| 파일 내용 검색 | `shell` (예: `rg`, `grep`) |
+| 파일 이름 검색 | `shell` (예: `rg --files`, `find`, `ls`) |
+| URL 가져오기 | `shell` + `curl`/`wget`, 또는 환경이 제공하는 web 도구 |
+| web 검색 | `web_search` 또는 Codex 환경의 web search 도구 |
+| skill 호출 | skill 지침을 읽고 그대로 따른다 |
+| subagent dispatch (`Subagent (general-purpose):` template) | `spawn_agent` |
+| 여러 subagent 병렬 dispatch | 한 응답 안의 여러 `spawn_agent` 호출 |
+| subagent 결과 받기 | `wait_agent` |
+| 완료된 subagent slot 정리 | `close_agent` |
+| task tracking(todo 생성, 완료 표시) | `update_plan` |
 
-When a skill mentions "your instructions file", on Codex this is **`AGENTS.md`** at the project root. Codex also reads `~/.codex/AGENTS.md` for global context, and an `AGENTS.override.md` (in the project tree or `~/.codex/`) takes precedence when present. Codex walks from the project root down to the current working directory, concatenating `AGENTS.md` files it finds along the way, up to `project_doc_max_bytes` (32 KiB by default).
+## 지침 파일
 
-## Personal skills directory
+skill이 "instructions file"을 언급하면 Codex에서는 project root의 **`AGENTS.md`**를 뜻합니다. Codex는 global context로 `~/.codex/AGENTS.md`도 읽고, project tree나 `~/.codex/`에 있는 `AGENTS.override.md`가 있으면 그것을 우선합니다.
 
-User-level skills live at **`$CODEX_HOME/skills/`** (default `~/.codex/skills/`). Codex also reads the cross-runtime path **`~/.agents/skills/`** (shared with Copilot CLI and Gemini CLI). When both directories exist at the same scope, Codex loads them both as separate skill catalogs — Codex's docs don't currently document a precedence between them. Each skill is a subdirectory containing a `SKILL.md` (with `name` and `description` frontmatter).
+Codex는 project root에서 current working directory까지 내려오며 발견한 `AGENTS.md`를 연결합니다. 기본 최대 크기는 `project_doc_max_bytes` 설정의 영향을 받습니다.
 
-## Subagent dispatch requires multi-agent support
+## 개인 Skill Directory
 
-Add to your Codex config (`~/.codex/config.toml`):
+user-level skill은 **`$CODEX_HOME/skills/`** 아래에 둡니다. 기본값은 `~/.codex/skills/`입니다.
+
+Codex는 cross-runtime path인 **`~/.agents/skills/`**도 읽을 수 있습니다. 두 directory가 모두 있으면 별도 skill catalog로 load될 수 있으므로, 같은 이름 skill을 중복 설치할 때는 실제 load 결과를 확인합니다.
+
+각 skill은 `SKILL.md` frontmatter(`name`, `description`)와 필요한 support file을 가진 directory입니다.
+
+## Subagent 실행에는 Multi-Agent 지원 필요
+
+`dispatching-parallel-agents`, `subagent-driven-development`, `wave-subagent-execution` 같은 skill을 쓰려면 Codex multi-agent 기능이 필요합니다.
+
+`~/.codex/config.toml` 예시:
 
 ```toml
 [features]
 multi_agent = true
 ```
 
-This enables `spawn_agent`, `wait_agent`, and `close_agent` for skills like `dispatching-parallel-agents` and `subagent-driven-development`.
+현재 Codex subagent 흐름은 다음 이름을 기준으로 합니다.
 
-Legacy note: Codex builds before `rust-v0.115.0` exposed spawned-agent
-waiting as `wait`. Current Codex uses `wait_agent` for spawned agents. The
-`wait` name now belongs to code-mode `exec/wait`, which resumes a yielded exec
-cell by `cell_id`; it is not the spawned-agent result tool.
+- 시작: `spawn_agent`
+- 결과 받기: `wait_agent`
+- slot 정리: `close_agent`
 
-## Environment Detection
+구버전의 짧은 대기 도구명은 subagent 결과 대기 용어로 쓰지 않습니다. code-mode exec cell 재개와 subagent result collection을 혼동하지 않기 위해, Weapon 문서에서는 `wait_agent`만 사용합니다.
 
-Skills that create worktrees or finish branches should detect their
-environment with read-only git commands before proceeding:
+## 환경 감지
+
+worktree 생성이나 branch 마무리 skill은 먼저 read-only git command로 환경을 감지해야 합니다.
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
@@ -53,20 +63,16 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
 ```
 
-- `GIT_DIR != GIT_COMMON` → already in a linked worktree (skip creation)
-- `BRANCH` empty → detached HEAD (cannot branch/push/PR from sandbox)
+- `GIT_DIR != GIT_COMMON`: linked worktree일 가능성이 큼. submodule guard도 확인합니다.
+- `BRANCH`가 비어 있음: detached HEAD. branch/push/PR workflow에 제약이 있습니다.
 
-See `using-git-worktrees` Step 0 and `finishing-a-development-branch`
-Step 1 for how each skill uses these signals.
+세부 처리는 `using-git-worktrees`와 `finishing-a-development-branch`를 따릅니다.
 
-## Codex App Finishing
+## Codex App 마무리
 
-When the sandbox blocks branch/push operations (detached HEAD in an
-externally managed worktree), the agent commits all work and informs
-the user to use the App's native controls:
+Codex App이나 외부 harness가 detached HEAD workspace를 관리하는 경우, agent가 branch/push 작업을 직접 할 수 없을 수 있습니다. 이때는 work를 commit 가능한 범위까지 정리하고, 사용자에게 App의 native control을 안내합니다.
 
-- **"Create branch"** — names the branch, then commit/push/PR via App UI
-- **"Hand off to local"** — transfers work to the user's local checkout
+- **Create branch:** App UI에서 branch를 만들고 commit/push/PR을 진행.
+- **Hand off to local:** 변경사항을 local checkout으로 옮겨 사용자가 이어서 처리.
 
-The agent can still run tests, stage files, and output suggested branch
-names, commit messages, and PR descriptions for the user to copy.
+agent는 test 실행, 변경 요약, 제안 branch name, commit message, PR description 작성까지 도울 수 있습니다. 다만 외부 상태를 바꾸는 push/PR 생성은 사용자 의사와 환경 권한이 확인된 뒤에만 진행합니다.

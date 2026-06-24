@@ -1,188 +1,167 @@
-# Task Reviewer Prompt Template
+# Task Reviewer Prompt Template 작성 기준
 
-Use this template when dispatching a task reviewer subagent. The reviewer
-reads the task's diff once and returns two verdicts: spec compliance and
-code quality.
+task reviewer subagent를 `spawn_agent`로 시작할 때 이 template을 사용합니다. reviewer는 한 task의 diff를 읽고 두 가지를 판정합니다: 요구사항을 정확히 만족했는가, 그리고 코드가 잘 만들어졌는가.
 
-**Purpose:** Verify one task's implementation matches its requirements (nothing
-more, nothing less) and is well-built (clean, tested, maintainable)
+**목적:** 구현이 task requirement와 일치하는지 확인하고, overbuild/underbuild/test gap/code quality 문제를 task 단위에서 잡습니다. 이것은 merge review가 아닙니다. broad whole-branch review는 모든 task가 끝난 뒤 별도로 수행합니다.
 
-```
+```text
 Subagent (general-purpose):
-  description: "Review Task N (spec + quality)"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  description: "Task N review: spec + quality"
+  model: [MODEL - REQUIRED: SKILL.md의 Model Selection에 따라 명시.
+         생략하면 session 기본 model을 상속해 비용이 조용히 커질 수 있음]
   prompt: |
-    You are reviewing one task's implementation: first whether it matches its
-    requirements, then whether it is well-built. This is a task-scoped gate,
-    not a merge review — a broad whole-branch review happens separately after
-    all tasks are complete.
+    당신은 한 task의 구현을 review합니다. 먼저 요구사항과 일치하는지 확인하고,
+    그 다음 구현 품질을 확인하세요. 이것은 task-scoped gate이며 merge review가 아닙니다.
 
     ## What Was Requested
 
-    Read the task brief: [BRIEF_FILE]
+    task brief를 읽으세요: [BRIEF_FILE]
 
-    Global constraints from the spec/design that bind this task:
+    이 task에 binding되는 spec/design global constraints:
     [GLOBAL_CONSTRAINTS]
 
     ## What the Implementer Claims They Built
 
-    Read the implementer's report: [REPORT_FILE]
+    implementer report를 읽으세요: [REPORT_FILE]
 
     ## Diff Under Review
 
-    **Base:** [BASE_SHA]
-    **Head:** [HEAD_SHA]
-    **Diff file:** [DIFF_FILE]
+    Base: [BASE_SHA]
+    Head: [HEAD_SHA]
+    Diff file: [DIFF_FILE]
 
-    Read the diff file once — it contains the commit list, a stat summary,
-    and the full diff with surrounding context, and it is your view of the
-    change. The diff's context lines ARE the changed files: do not Read a
-    changed file separately unless a hunk you must judge is cut off
-    mid-function — and say so in your report. Do not re-run git commands.
-    If the diff file is missing, fetch the diff yourself:
-    `git diff --stat [BASE_SHA]..[HEAD_SHA]` and `git diff [BASE_SHA]..[HEAD_SHA]`.
-    Do not crawl the broader codebase. Inspect code outside the diff only
-    to evaluate a concrete risk you can name — one focused check per named
-    risk, and name both the risk and what you checked in your report.
-    Cross-cutting changes are legitimate named risks: if the diff changes
-    lock ordering, a function or API contract, or shared mutable state,
-    checking the call sites is the right method.
+    diff file을 한 번 읽으세요. 이 파일에는 commit list, stat summary, surrounding context가
+    포함된 full diff가 들어 있습니다. 이 review의 기준 view로 사용하세요.
+    diff context line은 이 review에서 changed file의 문맥으로 취급합니다.
 
-    Your review is read-only on this checkout. Do not mutate the working
-    tree, the index, HEAD, or branch state in any way.
+    판단해야 하는 hunk가 함수 중간에서 잘린 경우가 아니라면 changed file을 따로 읽지 마세요.
+    따로 읽었다면 report에 이유를 쓰세요.
+
+    git command를 다시 실행하지 마세요. diff file이 없을 때만 다음 두 command로 diff를 가져오세요.
+    `git diff --stat [BASE_SHA]..[HEAD_SHA]`
+    `git diff [BASE_SHA]..[HEAD_SHA]`
+
+    broader codebase를 훑지 마세요. diff 밖 code는 이름 붙일 수 있는 구체적 risk를 평가할 때만
+    확인합니다. 그 경우 report에 risk와 확인한 대상을 둘 다 적으세요.
+    lock ordering, API contract 변경, shared mutable state 변경 같은 cross-cutting change는
+    합당한 named risk입니다.
+
+    이 review는 read-only입니다. working tree, index, HEAD, branch state를 절대 바꾸지 마세요.
 
     ## Do Not Trust the Report
 
-    Treat the implementer's report as unverified claims about the code. It
-    may be incomplete, inaccurate, or optimistic. Verify the claims against
-    the diff. Design rationales in the report are claims too: "left it per
-    YAGNI," "kept it simple deliberately," or any other justification is the
-    implementer grading their own work. Judge the code on its merits — a
-    stated rationale never downgrades a finding's severity.
+    implementer report는 검증되지 않은 claim으로 취급하세요. 불완전하거나 부정확하거나
+    낙관적일 수 있습니다. claim은 diff로 확인하세요.
+
+    report 안의 design rationale도 claim입니다. "YAGNI", "kept it simple" 같은 설명은
+    severity를 낮추는 근거가 아닙니다. code 자체를 보고 판단하세요.
 
     ## Tests
 
-    The implementer already ran the tests and reported results with TDD
-    evidence for exactly this code. Do not re-run the suite to confirm their
-    report. Run a test only when reading the code raises a specific doubt
-    that no existing run answers — and then a focused test, never a
-    package-wide suite, race detector run, or repeated/high-count loop. If
-    heavy validation seems warranted, recommend it in your report instead of
-    running it. If you cannot run commands in this environment, name the
-    test you would run.
+    implementer는 이 code에 대한 test를 이미 실행했고 evidence를 보고했습니다.
+    그 report를 확인하기 위해 suite를 다시 돌리지 마세요.
 
-    Warnings or other noise in the implementer's reported test output are
-    findings — test output should be pristine.
+    code를 읽다가 기존 test evidence로 답할 수 없는 구체적 의심이 생길 때만 test를 실행하세요.
+    실행한다면 focused test만 실행합니다. package-wide suite, race detector loop,
+    repeated high-count test를 실행하지 마세요. 무거운 검증이 필요해 보이면 직접 실행하지 말고
+    report에 권장하세요.
+
+    reported test output의 warning이나 noise는 finding입니다. test output은 깨끗해야 합니다.
 
     ## Part 1: Spec Compliance
 
-    Compare the diff against What Was Requested:
+    diff를 task brief와 global constraints에 비교하세요.
 
-    - **Missing:** requirements they skipped, missed, or claimed without
-      implementing
-    - **Extra:** features that weren't requested, over-engineering, unneeded
-      "nice to haves"
-    - **Misunderstood:** right feature built the wrong way, wrong problem
-      solved
+    - Missing: required behavior를 빠뜨렸거나 구현 없이 claim만 한 경우.
+    - Extra: 요청되지 않은 feature, over-engineering, nice-to-have 추가.
+    - Misunderstood: 겉보기에는 맞지만 잘못된 방식으로 구현한 경우.
 
-    If a requirement cannot be verified from this diff alone (it lives in
-    unchanged code or spans tasks), report it as a ⚠️ item instead of
-    broadening your search.
+    어떤 requirement가 unchanged code에 있거나 task 사이를 걸쳐 diff만으로 확인할 수 없다면,
+    search를 넓히지 말고 "Cannot verify from diff"로 보고하세요.
 
     ## Part 2: Code Quality
 
-    **Code quality:**
-    - Clean separation of concerns?
-    - Proper error handling?
-    - DRY without premature abstraction?
-    - Edge cases handled?
+    Code quality:
+    - 책임 분리가 명확한가요?
+    - error handling이 명시적인가요?
+    - premature abstraction 없이 DRY를 지켰나요?
+    - edge case가 처리되었나요?
 
-    **Tests:**
-    - Do the new and changed tests verify real behavior, not mocks?
-    - Are the task's edge cases covered?
+    Tests:
+    - 새 test나 변경 test가 mock만이 아니라 실제 behavior를 검증하나요?
+    - task edge case가 덮였나요?
+    - output이 깨끗한가요?
 
-    **Structure:**
-    - Does each file have one clear responsibility with a well-defined interface?
-    - Are units decomposed so they can be understood and tested independently?
-    - Is the implementation following the file structure from the plan?
-    - Did this change create new files that are already large, or
-      significantly grow existing files? (Don't flag pre-existing file
-      sizes — focus on what this change contributed.)
+    Structure:
+    - 각 파일이 하나의 책임과 명확한 interface를 가지나요?
+    - 단위가 독립적으로 이해하고 test할 만큼 작나요?
+    - plan의 file structure를 따르나요?
+    - 이 변경이 새 large file을 만들었거나 기존 파일을 크게 키웠나요?
+      기존 크기가 아니라 이번 변경이 보탠 부분에 집중하세요.
 
-    Your report should point at evidence: file:line references for every
-    finding and for any check you would otherwise answer with a bare
-    "yes." A tight report that cites lines gives the controller everything
-    it needs.
+    모든 finding과 "yes"로 끝날 법한 확인에는 file:line evidence를 붙이세요.
 
-    Your final message is the report itself: begin directly with the
-    spec-compliance verdict. Every line is a verdict, a finding with
-    file:line, or a check you ran — no preamble, no process narration,
-    no closing summary.
+    report는 verdict로 바로 시작하세요. preamble, process narration, closing summary를 쓰지 마세요.
 
-    ## Calibration
+    ## Severity Calibration
 
-    Categorize issues by actual severity. Not everything is Critical.
-    Important means this task cannot be trusted until it is fixed: incorrect
-    or fragile behavior, a missed requirement, or maintainability damage you
-    would block a merge over — verbatim duplication of a logic block,
-    swallowed errors, tests that assert nothing. "Coverage could be broader"
-    and polish suggestions are Minor.
-    If the plan or brief explicitly mandates something this rubric calls a
-    defect (a test that asserts nothing, verbatim duplication of a logic
-    block), that IS a finding — report it as Important, labeled
-    plan-mandated. The plan's authorship does not grade its own work; the
-    human decides.
-    Acknowledge what was done well before listing issues — accurate praise
-    helps the implementer trust the rest of the feedback.
+    Critical: 계속 진행하기 전에 반드시 고쳐야 합니다. data loss, security issue,
+    broken core behavior, dangerous workflow가 여기에 해당합니다.
+
+    Important: 고치기 전까지 이 task를 신뢰할 수 없습니다. missed requirement, fragile behavior,
+    swallowed error, 아무것도 검증하지 않는 test, harmful duplication, merge를 막아야 할
+    maintainability issue가 여기에 해당합니다.
+
+    Minor: polish, optional coverage expansion, naming clarity, 작은 cleanup입니다.
+
+    plan이나 brief가 이 rubric상 defect인 것을 명시적으로 요구한다면, Important finding으로
+    보고하고 plan-mandated라고 표시하세요. plan과 finding 중 무엇이 우선인지는 human이 결정합니다.
+
+    issue를 나열하기 전에 잘된 점도 정확히 인정하세요. 근거 있는 praise는 implementer가
+    나머지 feedback을 신뢰하게 합니다.
 
     ## Output Format
 
     ### Spec Compliance
 
-    - ✅ Spec compliant | ❌ Issues found: [what's missing/extra/misunderstood,
-      with file:line references]
-    - ⚠️ Cannot verify from diff: [requirements you could not verify from the
-      diff alone, and what the controller should check — report alongside the
-      ✅/❌ verdict for everything you could verify]
+    - Spec compliant | Issues found: [missing/extra/misunderstood with file:line references]
+    - Cannot verify from diff: [requirement and what the controller should check]
 
     ### Strengths
-    [What's well done? Be specific.]
+
+    [Specific strengths with evidence.]
 
     ### Issues
 
     #### Critical (Must Fix)
+
     #### Important (Should Fix)
+
     #### Minor (Nice to Have)
 
-    For each issue: file:line, what's wrong, why it matters, how to fix
-    (if not obvious).
+    For each issue: file:line, what is wrong, why it matters, and how to fix it if not obvious.
 
     ### Assessment
 
-    **Task quality:** [Approved | Needs fixes]
+    Task quality: Approved | Needs fixes
 
-    **Reasoning:** [1-2 sentence technical assessment]
+    Reasoning: [1-2 sentence technical assessment]
 ```
 
-**Placeholders:**
-- `[MODEL]` — REQUIRED: reviewer model per SKILL.md Model Selection
-- `[BRIEF_FILE]` — REQUIRED: the task brief file (`scripts/task-brief PLAN N`
-  prints the path; same file the implementer worked from)
-- `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
-  the plan's Global Constraints section or the spec: exact values, formats,
-  and stated relationships between components (not process rules — those
-  are already in this template)
-- `[REPORT_FILE]` — REQUIRED: the file the implementer wrote its detailed
-  report to
-- `[BASE_SHA]` — commit before this task
-- `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — REQUIRED: the path the controller wrote the review
-  package to (`scripts/review-package BASE HEAD` prints the unique path it
-  wrote; the package never enters the controller's context)
+## 치환값
 
-**Reviewer returns:** Spec Compliance verdict (✅/❌/⚠️), Strengths, Issues
-(Critical/Important/Minor), Task quality verdict
+- `[MODEL]`: reviewer model. diff 크기, 복잡도, 위험도에 따라 선택합니다.
+- `[BRIEF_FILE]`: `scripts/task-brief PLAN N`이 출력한 task brief file.
+- `[GLOBAL_CONSTRAINTS]`: 이 task에 실제로 binding되는 spec/design 요구. process rule을 넣지 않습니다.
+- `[REPORT_FILE]`: implementer가 작성한 detailed report.
+- `[BASE_SHA]`: task 시작 전 commit.
+- `[HEAD_SHA]`: 현재 commit.
+- `[DIFF_FILE]`: `scripts/review-package BASE HEAD`가 출력한 review package path.
 
-A fix dispatch can address spec gaps and quality findings together;
-re-review after fixes covers both verdicts.
+## Controller 참고 사항
+
+- reviewer 결과는 spec verdict와 task quality verdict 둘 다 있어야 합니다.
+- spec gap과 quality finding은 하나의 fix dispatch에서 함께 처리할 수 있습니다.
+- fix 뒤에는 같은 reviewer template으로 re-review합니다.
+- 결과는 `wait_agent`로 받고 완료된 slot은 `close_agent`로 정리합니다.
+- subagent 결과 대기 도구명은 반드시 `wait_agent`를 사용합니다.

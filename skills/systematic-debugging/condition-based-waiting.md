@@ -1,115 +1,76 @@
-# Condition-Based Waiting
+# 조건 기반 대기(Condition-Based Waiting)
 
-## Overview
+시간을 정해 `sleep`하거나 `setTimeout`으로 기다리는 대신, 실제로 필요한 condition(조건)이 만족될 때까지 짧게 polling(반복 확인)한다.
 
-Flaky tests often guess at timing with arbitrary delays. This creates race conditions where tests pass on fast machines but fail under load or in CI.
+## 개요
 
-**Core principle:** Wait for the actual condition you care about, not a guess about how long it takes.
+임의 timeout은 flaky test(가끔 실패하는 테스트)를 만든다.
 
-## When to Use
+- 너무 짧으면 느린 환경에서 실패한다.
+- 너무 길면 모든 실행이 느려진다.
+- 실패 이유가 "늦게 끝남"인지 "영원히 안 됨"인지 알기 어렵다.
 
-```dot
-digraph when_to_use {
-    "Test uses setTimeout/sleep?" [shape=diamond];
-    "Testing timing behavior?" [shape=diamond];
-    "Document WHY timeout needed" [shape=box];
-    "Use condition-based waiting" [shape=box];
+조건 기반 대기는 "3초 기다린다"가 아니라 "event가 도착할 때까지 최대 3초 확인한다"로 바꾼다.
 
-    "Test uses setTimeout/sleep?" -> "Testing timing behavior?" [label="yes"];
-    "Testing timing behavior?" -> "Document WHY timeout needed" [label="yes"];
-    "Testing timing behavior?" -> "Use condition-based waiting" [label="no"];
-}
-```
+## 언제 사용하는가
 
-**Use when:**
-- Tests have arbitrary delays (`setTimeout`, `sleep`, `time.sleep()`)
-- Tests are flaky (pass sometimes, fail under load)
-- Tests timeout when run in parallel
-- Waiting for async operations to complete
+사용한다:
 
-**Don't use when:**
-- Testing actual timing behavior (debounce, throttle intervals)
-- Always document WHY if using arbitrary timeout
+- async 작업이 끝나기를 기다릴 때
+- UI가 특정 text/state를 보여야 할 때
+- queue, event, file, network 상태가 바뀌어야 할 때
+- timing 때문에 test가 흔들릴 때
 
-## Core Pattern
+사용하지 않는다:
+
+- 실제 요구사항이 고정 delay인 경우
+- rate limit처럼 시간을 기다리는 것이 domain rule인 경우
+- animation 자체의 시간을 검증하는 경우
+
+## 핵심 pattern
 
 ```typescript
-// ❌ BEFORE: Guessing at timing
-await new Promise(r => setTimeout(r, 50));
-const result = getResult();
-expect(result).toBeDefined();
-
-// ✅ AFTER: Waiting for condition
-await waitFor(() => getResult() !== undefined);
-const result = getResult();
-expect(result).toBeDefined();
-```
-
-## Quick Patterns
-
-| Scenario | Pattern |
-|----------|---------|
-| Wait for event | `waitFor(() => events.find(e => e.type === 'DONE'))` |
-| Wait for state | `waitFor(() => machine.state === 'ready')` |
-| Wait for count | `waitFor(() => items.length >= 5)` |
-| Wait for file | `waitFor(() => fs.existsSync(path))` |
-| Complex condition | `waitFor(() => obj.ready && obj.value > 10)` |
-
-## Implementation
-
-Generic polling function:
-```typescript
-async function waitFor<T>(
-  condition: () => T | undefined | null | false,
-  description: string,
-  timeoutMs = 5000
-): Promise<T> {
-  const startTime = Date.now();
-
-  while (true) {
-    const result = condition();
-    if (result) return result;
-
-    if (Date.now() - startTime > timeoutMs) {
-      throw new Error(`Timeout waiting for ${description} after ${timeoutMs}ms`);
-    }
-
-    await new Promise(r => setTimeout(r, 10)); // Poll every 10ms
+async function waitFor(
+  predicate: () => boolean | Promise<boolean>,
+  timeoutMs = 3000,
+  intervalMs = 50,
+) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await predicate()) return;
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
+  throw new Error('condition was not met before timeout');
 }
 ```
 
-See `condition-based-waiting-example.ts` in this directory for complete implementation with domain-specific helpers (`waitForEvent`, `waitForEventCount`, `waitForEventMatch`) from actual debugging session.
+## 빠른 pattern
 
-## Common Mistakes
+| 기다리는 대상 | 좋은 방식 |
+|---|---|
+| DOM text | text가 나타날 때까지 query |
+| file 생성 | `fs.existsSync(path)` polling |
+| event 수신 | event list length 확인 |
+| server ready | health check endpoint polling |
 
-**❌ Polling too fast:** `setTimeout(check, 1)` - wastes CPU
-**✅ Fix:** Poll every 10ms
+## 구현 기준
 
-**❌ No timeout:** Loop forever if condition never met
-**✅ Fix:** Always include timeout with clear error
+- timeout은 실패 message에 포함한다.
+- 실패 message는 기다린 condition을 설명한다.
+- interval은 너무 촘촘하지 않게 둔다.
+- condition이 만족되면 즉시 반환한다.
 
-**❌ Stale data:** Cache state before loop
-**✅ Fix:** Call getter inside loop for fresh data
+## 흔한 실수
 
-## When Arbitrary Timeout IS Correct
+- `await sleep(5000)`으로 모든 환경을 느리게 만든다.
+- 실패 message가 "timeout"뿐이라 원인을 알 수 없다.
+- condition 함수가 예외를 삼켜서 실제 error를 숨긴다.
+- 최대 시간을 두지 않아 test가 멈춘다.
 
-```typescript
-// Tool ticks every 100ms - need 2 ticks to verify partial output
-await waitForEvent(manager, 'TOOL_STARTED'); // First: wait for condition
-await new Promise(r => setTimeout(r, 200));   // Then: wait for timed behavior
-// 200ms = 2 ticks at 100ms intervals - documented and justified
-```
+## 임의 timeout이 맞는 경우
 
-**Requirements:**
-1. First wait for triggering condition
-2. Based on known timing (not guessing)
-3. Comment explaining WHY
+실제 제품 요구사항이 "정확히 N초 후"라면 timeout 자체가 검증 대상이다. 그 외에는 condition을 기다린다.
 
-## Real-World Impact
+## 실제 영향
 
-From debugging session (2025-10-03):
-- Fixed 15 flaky tests across 3 files
-- Pass rate: 60% → 100%
-- Execution time: 40% faster
-- No more race conditions
+조건 기반 대기는 test suite를 더 빠르고 안정적으로 만든다. 느린 환경에서는 필요한 만큼 기다리고, 빠른 환경에서는 즉시 넘어간다.
