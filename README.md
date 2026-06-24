@@ -108,6 +108,8 @@ Ralph Loop는 방향이 흐릿한 설계나 취향 판단에는 맞지 않습니
 
 자세한 설치는 [docs/install.md](docs/install.md)를 보세요.
 
+로컬 개인 plugin으로 설치하거나 수정 후 다시 반영하려면 [docs/redeploy.md](docs/redeploy.md)를 보세요.
+
 ## 사용 가이드
 
 처음 쓴다면 [docs/usage.md](docs/usage.md)를 먼저 보세요. Claude Code의 slash command 사용법, Codex 자연어 호출법, 병렬 subagent 작업, worktree merge-back 흐름을 실제 문구 중심으로 정리했습니다.

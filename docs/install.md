@@ -37,6 +37,8 @@ using-weapon 기준으로 현재 세션에서 어떤 skill을 쓸 수 있는지 
 
 다음 단계는 [usage.md](usage.md)를 보며 실제 요청 문구를 따라 해 보는 것입니다.
 
+로컬 개인 plugin으로 설치하거나 수정 후 재설치해야 한다면 [redeploy.md](redeploy.md)를 보세요. 이 repo에서는 기존 `ralph-loop@personal`을 별도 plugin으로 두지 않고, `weapon@personal` 안의 Ralph Loop skill을 사용합니다.
+
 ## 로컬 검증
 
 Ralph Loop helper test까지 포함하므로 `python` 명령이 Python 3를 가리켜야 합니다.

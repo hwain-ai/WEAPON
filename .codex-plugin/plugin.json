@@ -1,6 +1,6 @@
 {
   "name": "weapon",
-  "version": "0.1.0",
+  "version": "0.1.0+codex.20260624122105",
   "description": "Korean-first coding workflow skills for Codex: planning, TDD, fast task batches, subagents, Ralph Loop, and worktree merge-back.",
   "author": {
     "name": "immortal0900"

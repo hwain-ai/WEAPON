@@ -104,6 +104,7 @@ const requiredDocs = [
   "docs/concepts.md",
   "docs/usage.md",
   "docs/ralph-loop.md",
+  "docs/redeploy.md",
 ];
 
 for (const doc of requiredDocs) {
@@ -113,10 +114,14 @@ for (const doc of requiredDocs) {
 const usageLinkChecks = [
   ["README.md", "docs/usage.md"],
   ["README.md", "docs/ralph-loop.md"],
+  ["README.md", "docs/redeploy.md"],
   ["docs/install.md", "usage.md"],
+  ["docs/install.md", "redeploy.md"],
   ["docs/concepts.md", "usage.md"],
   ["docs/concepts.md", "ralph-loop.md"],
   ["docs/usage.md", "ralph-loop.md"],
+  ["docs/usage.md", "redeploy.md"],
+  ["docs/redeploy.md", "usage.md"],
 ];
 
 for (const [doc, link] of usageLinkChecks) {

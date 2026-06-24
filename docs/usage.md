@@ -2,6 +2,8 @@
 
 이 문서는 Weapon을 실제 작업에 바로 쓰기 위한 가이드입니다. 처음에는 아래 기준만 기억하면 됩니다.
 
+설치와 수정 후 재배포 명령어는 [redeploy.md](redeploy.md)에 따로 정리되어 있습니다.
+
 | 지금 상태 | Claude Code | Codex |
 |---|---|---|
 | 아이디어가 흐릿함 | `/brainstorm` | `brainstorming skill로 선택지부터 정리해줘` |
