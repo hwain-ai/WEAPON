@@ -95,6 +95,27 @@ for (const command of requiredCommands) {
   check(existsSync(join(root, "commands", `${command}.md`)), `필수 command 누락: /${command}`);
 }
 
+const requiredDocs = [
+  "docs/install.md",
+  "docs/concepts.md",
+  "docs/usage.md",
+];
+
+for (const doc of requiredDocs) {
+  check(existsSync(join(root, doc)), `필수 문서 누락: ${doc}`);
+}
+
+const usageLinkChecks = [
+  ["README.md", "docs/usage.md"],
+  ["docs/install.md", "usage.md"],
+  ["docs/concepts.md", "usage.md"],
+];
+
+for (const [doc, link] of usageLinkChecks) {
+  const text = existsSync(join(root, doc)) ? readFileSync(join(root, doc), "utf8") : "";
+  check(text.includes(`](${link})`), `${doc}에서 ${link} 사용 가이드를 링크해야 합니다.`);
+}
+
 const allTextFiles = walk(root).filter((path) =>
   [".md", ".json", ".mjs", ".js", ".txt", ".svg"].some((ext) => path.endsWith(ext))
 );

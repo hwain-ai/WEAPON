@@ -81,6 +81,10 @@ grilling 방식으로 이 계획을 질문으로 검토해줘.
 
 자세한 설치는 [docs/install.md](docs/install.md)를 보세요.
 
+## 사용 가이드
+
+처음 쓴다면 [docs/usage.md](docs/usage.md)를 먼저 보세요. Claude Code의 slash command 사용법, Codex 자연어 호출법, 병렬 subagent 작업, worktree merge-back 흐름을 실제 문구 중심으로 정리했습니다.
+
 ## 개념 정리
 
 skill, command, hook, subagent, worktree, Ralph Loop 차이는 [docs/concepts.md](docs/concepts.md)에 정리되어 있습니다.
