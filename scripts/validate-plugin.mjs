@@ -76,6 +76,7 @@ const requiredSkills = [
   "wave-subagent-execution",
   "subagent-driven-development",
   "verification-before-completion",
+  "ralph-loop",
 ];
 
 for (const skill of requiredSkills) {
@@ -89,6 +90,9 @@ const requiredCommands = [
   "fast-tasks",
   "worktree-merge-back",
   "grill-me",
+  "ralph-loop",
+  "ralph-status",
+  "cancel-ralph",
 ];
 
 for (const command of requiredCommands) {
@@ -99,6 +103,7 @@ const requiredDocs = [
   "docs/install.md",
   "docs/concepts.md",
   "docs/usage.md",
+  "docs/ralph-loop.md",
 ];
 
 for (const doc of requiredDocs) {
@@ -107,13 +112,25 @@ for (const doc of requiredDocs) {
 
 const usageLinkChecks = [
   ["README.md", "docs/usage.md"],
+  ["README.md", "docs/ralph-loop.md"],
   ["docs/install.md", "usage.md"],
   ["docs/concepts.md", "usage.md"],
+  ["docs/concepts.md", "ralph-loop.md"],
+  ["docs/usage.md", "ralph-loop.md"],
 ];
 
 for (const [doc, link] of usageLinkChecks) {
   const text = existsSync(join(root, doc)) ? readFileSync(join(root, doc), "utf8") : "";
   check(text.includes(`](${link})`), `${doc}에서 ${link} 사용 가이드를 링크해야 합니다.`);
+}
+
+const requiredScripts = [
+  "scripts/ralph_loop_state.py",
+  "scripts/test_ralph_loop_state.py",
+];
+
+for (const script of requiredScripts) {
+  check(existsSync(join(root, script)), `필수 script 누락: ${script}`);
 }
 
 const allTextFiles = walk(root).filter((path) =>

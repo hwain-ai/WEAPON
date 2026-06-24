@@ -1,6 +1,10 @@
 node_modules/
 .DS_Store
 *.log
+__pycache__/
+*.pyc
 tmp/
 dist/
 .weapon/
+.codex/ralph-loop.local.json
+.codex/ralph-loop-report.md

@@ -2,13 +2,14 @@
 
 한국어를 기본 언어로 쓰는 Claude+Codex 개발 workflow 패키지입니다. 아이디어가 실제 코드가 되기까지, agent가 혼자 앞서가거나 중요한 결정을 조용히 넘기지 않도록 단계와 검증을 잡아 줍니다.
 
-Weapon은 기능을 많이 넣는 대신, 실제 개발에서 자주 반복되는 세 순간을 고릅니다.
+Weapon은 기능을 많이 넣는 대신, 실제 개발에서 자주 반복되는 네 순간을 고릅니다.
 
 | 순간 | 왜 필요한가 | 대표 진입점 |
 |---|---|---|
 | 깊게 설계 | 새 기능, 구조 변경, 되돌리기 어려운 결정은 바로 구현하면 나중에 비용이 커집니다. | `brainstorming` -> `writing-plans` -> `executing-plans` |
 | 빠르게 처리 | 작은 task 여러 개는 PRD까지 만들기엔 무겁지만, 그냥 채팅으로 던지면 맥락이 사라집니다. | `/fast-tasks` |
 | 안전하게 마무리 | 병렬 작업, TDD, 검증, worktree merge-back은 속도보다 정합성이 먼저입니다. | `subagent-driven-development`, `/worktree-merge-back` |
+| 반복 실행 | 실패한 검증을 고칠 때처럼 완료 조건이 분명하면 같은 prompt를 반복할 수 있습니다. | `/ralph-loop`, `/ralph-status`, `/cancel-ralph` |
 
 여기서 skill(상황별 작업 절차), command(`/`로 부르는 짧은 진입점), hook(세션 시작 같은 이벤트에 붙는 자동 연결 장치)은 도구명은 원어로 유지하되 설명은 한국어로 정리합니다.
 
@@ -23,6 +24,9 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 /fast-tasks
 /worktree-merge-back
 /grill-me
+/ralph-loop
+/ralph-status
+/cancel-ralph
 ```
 
 Codex에서는 slash command보다 자연어와 skill 이름을 기준으로 요청하는 편이 안정적입니다.
@@ -31,6 +35,7 @@ Codex에서는 slash command보다 자연어와 skill 이름을 기준으로 요
 fast-tasks 흐름으로 아래 작은 작업들을 묶어서 처리해줘.
 worktree-merge-back skill 기준으로 feature worktree를 parent에 머지해줘.
 grilling 방식으로 이 계획을 질문으로 검토해줘.
+ralph-loop skill로 npm test가 통과할 때까지 최대 5회 반복해줘.
 ```
 
 ## 핵심 원칙
@@ -39,7 +44,7 @@ grilling 방식으로 이 계획을 질문으로 검토해줘.
 - 불확실한 결정을 조용히 넘기지 않습니다.
 - 작은 작업은 가볍게, 위험한 작업은 계획과 검증을 강화합니다.
 - 병렬 처리는 자동 마법이 아닙니다. 독립 task이고 subagent(분업 agent)를 사용할 수 있을 때만 나눕니다.
-- Ralph Loop(같은 prompt를 반복 실행하는 루프)처럼 같은 일을 계속 되풀이하지 않습니다. Weapon의 병렬/분업은 task를 나누고 각 agent에 명확한 context를 주는 방식입니다.
+- Ralph Loop는 자동 병렬처리가 아니라 같은 prompt를 완료 조건까지 반복하는 루프입니다. 병렬/분업은 task를 나누는 방식이고, Ralph Loop는 하나의 작업을 반복하는 방식입니다.
 
 ## `/fast-tasks`
 
@@ -77,6 +82,28 @@ grilling 방식으로 이 계획을 질문으로 검토해줘.
 추천: 유지하는 쪽을 권합니다. 모바일 클라이언트가 배포 주기를 따로 가질 수 있기 때문입니다.
 ```
 
+## `/ralph-loop`
+
+`/ralph-loop`는 같은 prompt(반복할 작업 지시)를 완료 조건이 참이 될 때까지 반복하는 경로입니다. Codex에서는 Claude Code의 stop hook을 쓰는 대신 `.codex/ralph-loop.local.json` 상태 파일과 `scripts/ralph_loop_state.py` helper script로 상태를 관리합니다.
+
+예시:
+
+```text
+/ralph-loop "Fix failing tests until npm test passes" --completion-promise "TESTS GREEN" --max-iterations 5
+/ralph-status
+/cancel-ralph
+```
+
+동작 흐름:
+
+1. prompt, completion promise(완료 약속), max iterations(최대 반복 횟수)를 저장합니다.
+2. 한 iteration을 실행하고 검증합니다.
+3. 완료 조건이 참이면 `.codex/ralph-loop-report.md`를 쓰고 promise를 출력합니다.
+4. 아직 아니면 다음 iteration으로 넘어갑니다.
+5. 최대 반복 횟수에 닿으면 거짓 promise를 출력하지 않고 멈춥니다.
+
+Ralph Loop는 방향이 흐릿한 설계나 취향 판단에는 맞지 않습니다. 실패한 테스트 수정처럼 완료 기준이 명확한 작업에 씁니다.
+
 ## 설치
 
 자세한 설치는 [docs/install.md](docs/install.md)를 보세요.
@@ -88,6 +115,8 @@ grilling 방식으로 이 계획을 질문으로 검토해줘.
 ## 개념 정리
 
 skill, command, hook, subagent, worktree, Ralph Loop 차이는 [docs/concepts.md](docs/concepts.md)에 정리되어 있습니다.
+
+Ralph Loop의 상태 파일과 반복 동작은 [docs/ralph-loop.md](docs/ralph-loop.md)에 따로 정리되어 있습니다.
 
 ## 출처
 

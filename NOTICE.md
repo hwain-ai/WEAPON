@@ -7,6 +7,7 @@ Weapon은 새 패키지이지만, 아래 세 레포의 장점을 선별해 구�
 | `obra/superpowers` / `immortal0900/superpowers` | 안정적인 skill 구조, Codex hook, planning/TDD/subagent workflow | 기본 뼈대로 사용하고 이름, bootstrap, 한국어 기본 동작을 `weapon`으로 정리 |
 | `immortal0900/js-super` | 한국어 생산 안전장치, `/fast-tasks`, worktree merge-back, wave 실행 아이디어 | 강한 자동화 정책은 줄이고, 작은 task batch와 위험 표시 기준은 가벼운 v1 정책으로 재작성 |
 | `immortal0900/MattPocock_grill_me_skills` | 계획을 질문으로 압박 검토하는 grill 흐름 | `grill-me`, `grilling`, `grill-with-docs`로 한국어화하고 “한 번에 하나씩 질문 + 추천 답변” 규칙을 유지 |
+| `C:\Users\황화인HwainHwang\plugins\ralph-loop` | Codex용 Ralph Loop 상태 관리 script와 반복 실행 contract | helper script는 보존하고, skill/command/docs는 Weapon 한국어 문서 체계에 맞게 재작성 |
 
 ## 선별 기준
 

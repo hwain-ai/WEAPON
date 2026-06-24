@@ -39,6 +39,8 @@ using-weapon 기준으로 현재 세션에서 어떤 skill을 쓸 수 있는지 
 
 ## 로컬 검증
 
+Ralph Loop helper test까지 포함하므로 `python` 명령이 Python 3를 가리켜야 합니다.
+
 ```bash
 npm test
 ```
@@ -50,6 +52,22 @@ npm test
 - 주요 command와 skill 존재 확인
 - 잘못된 원본 repo 정체성 문자열 잔존 여부 확인
 - hook dry-run JSON 출력 확인
+- Ralph Loop helper script unit test 확인
+
+Ralph Loop는 Python 표준 라이브러리만 쓰는 helper script를 포함합니다. 따로 확인하려면 아래 명령을 실행합니다.
+
+```bash
+npm run test:ralph
+```
+
+Ralph Loop 실행 중에는 workspace root에 local state가 생길 수 있습니다.
+
+```text
+.codex/ralph-loop.local.json
+.codex/ralph-loop-report.md
+```
+
+이 파일들은 개인 실행 상태이므로 git에 넣지 않습니다.
 
 ## private repo 주의
 

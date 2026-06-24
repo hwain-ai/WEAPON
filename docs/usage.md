@@ -10,6 +10,7 @@
 | 작은 task 여러 개를 묶고 싶음 | `/fast-tasks` | `fast-tasks skill로 작은 작업 batch를 처리해줘` |
 | 계획의 허점을 질문으로 찾고 싶음 | `/grill-me` | `grilling 방식으로 이 계획을 질문 검토해줘` |
 | feature worktree를 parent로 합치고 싶음 | `/worktree-merge-back` | `worktree-merge-back skill로 현재 worktree를 parent에 합쳐줘` |
+| 완료 조건까지 반복하고 싶음 | `/ralph-loop` | `ralph-loop skill로 npm test가 통과할 때까지 반복해줘` |
 
 ## 먼저 감 잡기
 
@@ -21,6 +22,7 @@ Weapon의 핵심 단어는 네 가지입니다.
 | skill | 문을 연 뒤 따라가는 절차서 | agent가 특정 상황에서 읽고 따라야 하는 상세 작업 순서 |
 | subagent | 옆 작업대의 보조 작업자 | 큰 일을 작은 task로 나눠 별도 context에서 맡기는 실행 단위 |
 | worktree | 같은 repo를 펼쳐 놓은 별도 작업대 | 같은 git repo를 다른 폴더에서 격리해 작업하는 방식 |
+| Ralph Loop | 자동 재시도 스위치 | 하나의 prompt를 완료 조건까지 반복하는 workflow |
 
 즉, `/fast-tasks`를 입력하는 것은 “빠른 task 묶음 문을 열어줘”라고 말하는 것입니다. 그 다음 task를 분류하고, 질문을 줄이고, 병렬 가능성을 판단하는 절차는 `fast-tasks` skill이 담당합니다.
 
@@ -53,7 +55,7 @@ Task C: /v1/orders 응답 필드 rename
 
 처음 예시는 서로의 결과를 몰라도 안전합니다. 두 번째 예시는 같은 파일과 public API 방향이 얽혀 있어서 먼저 하나의 기준을 정해야 합니다.
 
-Ralph Loop처럼 같은 prompt를 반복 실행하는 기능은 Weapon v1의 핵심 기능이 아닙니다. Weapon의 병렬화는 “같은 일을 반복”하는 방식이 아니라, “독립 task를 분리하고 context를 명확히 줘서 나눠 실행”하는 방식입니다.
+Ralph Loop는 Weapon에 포함되어 있지만, 병렬처리와는 다릅니다. 병렬처리는 여러 독립 task를 나누는 방식이고, Ralph Loop는 하나의 prompt를 completion promise(완료 약속)와 max iterations(최대 반복 횟수) 기준으로 반복하는 방식입니다.
 
 ## Claude Code에서 쓰기
 
@@ -66,6 +68,9 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 /fast-tasks
 /grill-me
 /worktree-merge-back
+/ralph-loop
+/ralph-status
+/cancel-ralph
 ```
 
 ### 추천 흐름
@@ -110,6 +115,9 @@ push와 worktree 삭제는 하지 말고, merge 결과만 알려줘.
 | `/fast-tasks` | 작은 task 여러 개를 가볍게 묶을 때 | task 추출 -> 짧은 질문 -> tasks.md 작성 -> Chain/Independent 분류 -> 가능하면 병렬 | DB schema, 인증, 결제, public API 변경 |
 | `/grill-me` | 계획의 허점을 질문으로 찾을 때 | 코드/문서 확인 -> 질문 하나씩 제시 -> 추천 답변과 근거 제공 | 완성된 diff의 코드 리뷰가 필요한 상황 |
 | `/worktree-merge-back` | feature worktree를 parent로 합칠 때 | worktree 확인 -> dirty 확인 -> parent를 feature에 먼저 merge -> parent에서 feature merge | 일반 checkout, dirty tree, push까지 자동 기대 |
+| `/ralph-loop` | 완료 조건이 분명한 작업을 반복할 때 | 상태 파일 생성 -> iteration 실행 -> 검증 -> 완료 또는 다음 iteration | 방향이 흐릿한 설계, 취향 판단 |
+| `/ralph-status` | 현재 loop 상태를 볼 때 | `.codex/ralph-loop.local.json` 읽기 -> 상태 요약 | 활성 loop가 없는 일반 작업 |
+| `/cancel-ralph` | 진행 중인 loop를 멈출 때 | 상태를 cancelled로 변경 -> report 작성 | 관련 없는 Codex goal 완료 처리 |
 
 ## Codex에서 쓰기
 
@@ -319,6 +327,46 @@ push, branch 삭제, worktree 제거는 하지 마.
 
 dirty tree에서 임의 commit이나 stash를 만들지 않습니다. `ours` 또는 `theirs` 전략으로 conflict를 자동 해결하지 않습니다. env/secret 파일도 자동 복사하지 않습니다.
 
+### 6. Ralph Loop 반복 실행
+
+상황:
+
+완료 조건이 분명한 작업을 같은 prompt로 반복해야 합니다. 예를 들어 “테스트가 통과할 때까지 실패 원인을 고친다”처럼 검증 명령이 명확한 경우입니다.
+
+사용자 문구:
+
+```text
+/ralph-loop "Fix failing tests until npm test passes" --completion-promise "TESTS GREEN" --max-iterations 5
+```
+
+Codex에서는 자연어로도 요청할 수 있습니다.
+
+```text
+ralph-loop skill로 npm test가 통과할 때까지 반복해줘.
+completion promise는 TESTS GREEN이고, 최대 5회까지만 해줘.
+```
+
+내부 진행:
+
+1. prompt, completion promise, max iterations를 파싱합니다.
+2. `.codex/ralph-loop.local.json`을 만들고 현재 iteration을 저장합니다.
+3. 가능한 경우 Codex goal을 만들어 반복 목표를 붙잡습니다.
+4. 한 iteration 동안 파일을 읽고, 수정하고, 검증합니다.
+5. 검증이 참이면 `.codex/ralph-loop-report.md`를 쓰고 `<promise>TESTS GREEN</promise>`를 정확히 한 번 출력합니다.
+6. 아직 실패하면 `scripts/ralph_loop_state.py next`로 다음 iteration으로 넘깁니다.
+7. 최대 반복에 닿으면 promise를 출력하지 않고 멈춥니다.
+
+상태 확인과 취소:
+
+```text
+/ralph-status
+/cancel-ralph
+```
+
+주의점:
+
+Ralph Loop는 자동 병렬처리가 아닙니다. 여러 agent에게 나누는 기능도 아닙니다. 같은 목표를 반복하는 장치입니다. 방향이 흐릿한 설계, 사용자 취향 판단, public API나 DB schema처럼 되돌리기 어려운 결정에는 쓰지 않습니다.
+
 ## 병렬 작업용 context checklist
 
 병렬 작업은 task를 잘게 쪼개는 것보다 context를 정확히 주는 것이 중요합니다. subagent는 main agent의 긴 대화 기록을 그대로 알지 못한다고 생각해야 합니다.
@@ -407,13 +455,18 @@ Task B: 결과 카드 보기 좋게 정리
 | 병렬 처리를 안 함 | task 독립성이 부족하거나 subagent 도구가 없음 | wave 계획만 만들고 순차 실행하거나 수동 세션용 context 생성 |
 | subagent 결과가 엇갈림 | 소유 파일, 금지 사항, 검증 기준이 흐림 | context checklist를 채워 다시 dispatch |
 | merge-back이 멈춤 | dirty tree, conflict, parent branch 불명확 | 자동 해결하지 말고 원인을 정리한 뒤 사용자가 결정 |
+| Ralph Loop가 멈춤 | 최대 반복 도달, 검증 실패, 활성 loop 없음 | `/ralph-status`로 상태를 보고 prompt/검증 기준을 조정 |
 
 ## 관련 문서
 
 - 설치: [install.md](install.md)
 - 개념표: [concepts.md](concepts.md)
+- Ralph Loop: [ralph-loop.md](ralph-loop.md)
 - `/fast-tasks`: [../commands/fast-tasks.md](../commands/fast-tasks.md)
 - `/grill-me`: [../commands/grill-me.md](../commands/grill-me.md)
 - `/worktree-merge-back`: [../commands/worktree-merge-back.md](../commands/worktree-merge-back.md)
+- `/ralph-loop`: [../commands/ralph-loop.md](../commands/ralph-loop.md)
+- `/ralph-status`: [../commands/ralph-status.md](../commands/ralph-status.md)
+- `/cancel-ralph`: [../commands/cancel-ralph.md](../commands/cancel-ralph.md)
 
 한마디로, Weapon은 “자동으로 다 해주는 버튼”이 아니라 “작은 일은 가볍게, 위험한 일은 깊게, 병렬 작업은 context를 나눠서” 처리하게 만드는 작업 절차 묶음입니다.

@@ -31,6 +31,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 | 작업 완료 전 검증 | `weapon:verification-before-completion` |
 | worktree에서 parent로 머지 | `weapon:worktree-merge-back` |
 | 계획을 질문으로 압박 검토 | `weapon:grilling` |
+| 같은 prompt를 완료 조건까지 반복 | `weapon:ralph-loop` |
 
 ## Claude와 Codex 차이
 
@@ -56,9 +57,18 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 3. 각 subagent에 줄 context가 충분히 명확합니다.
 4. main agent가 결과를 합치고 검증할 수 있습니다.
 
-## Ralph Loop와의 차이
+## Ralph Loop 기준
 
-Weapon v1은 Ralph Loop가 아닙니다. Ralph Loop는 같은 prompt를 반복 실행하는 루프에 가깝고, Weapon은 task를 나누고 필요한 skill을 골라 실행하는 workflow입니다. 반복 실행으로 우연히 좋아지는 결과보다, 처음부터 task 경계와 검증 기준을 분명히 하는 쪽을 우선합니다.
+Weapon은 Ralph Loop를 포함하지만, 이를 자동 병렬처리로 취급하지 않습니다. Ralph Loop는 같은 prompt를 completion promise와 max iterations 기준으로 반복 실행하는 workflow입니다.
+
+Ralph Loop를 쓸 때:
+
+- 실패한 테스트 수정처럼 완료 조건이 분명합니다.
+- `--max-iterations`로 반복 상한을 둡니다.
+- `.codex/ralph-loop.local.json`을 단일 상태 파일로 사용합니다.
+- 검증이 참이 아니면 `<promise>...</promise>`를 출력하지 않습니다.
+
+방향이 흐릿한 설계, 사용자 취향 판단, 되돌리기 어려운 아키텍처 결정에는 Ralph Loop를 쓰지 않습니다.
 
 ## 완료 기준
 
