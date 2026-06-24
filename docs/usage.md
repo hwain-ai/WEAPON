@@ -13,6 +13,7 @@
 | 계획의 허점을 질문으로 찾고 싶음 | `/grill-me` | `grill-me 방식으로 이 계획을 질문 검토해줘` |
 | feature worktree를 parent로 합치고 싶음 | `/worktree-merge-back` | `worktree-merge-back skill로 현재 worktree를 parent에 합쳐줘` |
 | 완료 조건까지 반복하고 싶음 | `/ralph-loop` | `ralph-loop skill로 npm test가 통과할 때까지 반복해줘` |
+| 반복 작업을 worktree lane으로 병렬 처리하고 싶음 | `/ralph-worktree-wave` | `ralph-worktree-wave skill로 실패 test file을 lane으로 나눠 반복하고 merge-back까지 해줘` |
 
 ## 먼저 감 잡기
 
@@ -71,6 +72,7 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 /grill-me
 /worktree-merge-back
 /ralph-loop
+/ralph-worktree-wave
 /ralph-status
 /cancel-ralph
 ```
@@ -118,6 +120,7 @@ push와 worktree 삭제는 하지 말고, merge 결과만 알려줘.
 | `/grill-me` | 계획의 허점을 질문으로 찾을 때 | 코드/문서 확인 -> 질문 하나씩 제시 -> 추천 답변과 근거 제공 | 완성된 diff의 코드 리뷰가 필요한 상황 |
 | `/worktree-merge-back` | feature worktree를 parent로 합칠 때 | worktree 확인 -> dirty 확인 -> parent를 feature에 먼저 merge -> parent에서 feature merge | 일반 checkout, dirty tree, push까지 자동 기대 |
 | `/ralph-loop` | 완료 조건이 분명한 작업을 반복할 때 | 상태 파일 생성 -> iteration 실행 -> 검증 -> 완료 또는 다음 iteration | 방향이 흐릿한 설계, 취향 판단 |
+| `/ralph-worktree-wave` | 반복 작업을 독립 worktree lane으로 병렬 처리할 때 | main loop 생성 -> lane worktree 생성 -> lane별 Ralph Loop -> worktree-merge-back -> full verification | lane 독립성이 없거나 같은 파일/API를 동시에 바꾸는 상황 |
 | `/ralph-status` | 현재 loop 상태를 볼 때 | `.codex/ralph-loop.local.json` 읽기 -> 상태 요약 | 활성 loop가 없는 일반 작업 |
 | `/cancel-ralph` | 진행 중인 loop를 멈출 때 | 상태를 cancelled로 변경 -> report 작성 | 관련 없는 Codex goal 완료 처리 |
 
@@ -367,7 +370,37 @@ completion promise는 TESTS GREEN이고, 최대 5회까지만 해줘.
 
 주의점:
 
-Ralph Loop는 자동 병렬처리가 아닙니다. 여러 agent에게 나누는 기능도 아닙니다. 같은 목표를 반복하는 장치입니다. 방향이 흐릿한 설계, 사용자 취향 판단, public API나 DB schema처럼 되돌리기 어려운 결정에는 쓰지 않습니다.
+Ralph Loop는 같은 목표를 반복하는 장치입니다. 방향이 흐릿한 설계, 사용자 취향 판단, public API나 DB schema처럼 되돌리기 어려운 결정에는 쓰지 않습니다. Ralph Loop를 worktree lane 병렬 처리와 함께 쓰려면 [ralph-worktree-wave.md](ralph-worktree-wave.md)를 사용합니다.
+
+### 7. 랄프 워크트리 웨이브
+
+상황:
+
+실패 영역이 여러 개이고, 각 영역을 독립 worktree에서 반복 수정한 뒤 parent로 합쳐야 합니다.
+
+사용자 문구:
+
+```text
+/ralph-worktree-wave
+목표: npm test가 통과할 때까지 실패 영역을 병렬로 고쳐줘.
+완료 약속: ALL TESTS GREEN
+main 최대 반복: 3
+lane 최대 반복: 5
+검증 명령: npm test
+lane 분리 기준: 실패한 test file 기준
+```
+
+내부 진행:
+
+1. parent worktree가 clean인지 확인합니다.
+2. 실패 영역을 lane으로 나눕니다.
+3. lane마다 worktree와 branch를 만듭니다.
+4. subagent가 자기 lane에서 Ralph Loop를 실행합니다.
+5. DONE lane만 `/worktree-merge-back` 기준으로 parent에 합칩니다.
+6. parent에서 full verification을 실행합니다.
+7. 통과하면 completion promise를 출력하고, 실패하면 main loop의 다음 iteration으로 넘어갑니다.
+
+이 workflow는 push, worktree remove, branch delete를 자동으로 하지 않습니다.
 
 ## 병렬 작업용 context checklist
 
@@ -464,10 +497,12 @@ Task B: 결과 카드 보기 좋게 정리
 - 설치: [install.md](install.md)
 - 개념표: [concepts.md](concepts.md)
 - Ralph Loop: [ralph-loop.md](ralph-loop.md)
+- Ralph Worktree Wave: [ralph-worktree-wave.md](ralph-worktree-wave.md)
 - `/fast-tasks`: [../commands/fast-tasks.md](../commands/fast-tasks.md)
 - `/grill-me`: [../commands/grill-me.md](../commands/grill-me.md)
 - `/worktree-merge-back`: [../commands/worktree-merge-back.md](../commands/worktree-merge-back.md)
 - `/ralph-loop`: [../commands/ralph-loop.md](../commands/ralph-loop.md)
+- `/ralph-worktree-wave`: [../commands/ralph-worktree-wave.md](../commands/ralph-worktree-wave.md)
 - `/ralph-status`: [../commands/ralph-status.md](../commands/ralph-status.md)
 - `/cancel-ralph`: [../commands/cancel-ralph.md](../commands/cancel-ralph.md)
 

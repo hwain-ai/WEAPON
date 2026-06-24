@@ -4,10 +4,11 @@
   "description": "Claude와 Codex에서 쓰는 한국어 우선 개발 workflow skill/plugin 패키지",
   "type": "module",
   "scripts": {
-    "test": "node scripts/validate-plugin.mjs && node scripts/check-korean-docs.mjs && python scripts/test_ralph_loop_state.py",
+    "test": "node scripts/validate-plugin.mjs && node scripts/check-korean-docs.mjs && python scripts/test_ralph_loop_state.py && python scripts/test_ralph_worktree_wave_state.py",
     "validate": "node scripts/validate-plugin.mjs",
     "check:korean": "node scripts/check-korean-docs.mjs",
-    "test:ralph": "python scripts/test_ralph_loop_state.py"
+    "test:ralph": "python scripts/test_ralph_loop_state.py",
+    "test:ralph-wave": "python scripts/test_ralph_worktree_wave_state.py"
   },
   "keywords": [
     "skills",
@@ -17,6 +18,7 @@
     "subagent",
     "worktree",
     "ralph-loop",
+    "ralph-worktree-wave",
     "korean"
   ],
   "license": "MIT"

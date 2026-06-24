@@ -104,7 +104,7 @@ npm run test:ralph
 
 ## 병렬처리와의 차이
 
-Ralph Loop는 자동 병렬처리가 아닙니다.
+Ralph Loop는 같은 prompt를 반복 실행하는 장치입니다. 병렬 worktree와 함께 쓰려면 main loop와 lane loop를 나누는 [ralph-worktree-wave.md](ralph-worktree-wave.md)를 사용합니다.
 
 | 구분 | 병렬 subagent | Ralph Loop |
 |---|---|---|

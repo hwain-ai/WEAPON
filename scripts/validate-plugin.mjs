@@ -77,6 +77,7 @@ const requiredSkills = [
   "subagent-driven-development",
   "verification-before-completion",
   "ralph-loop",
+  "ralph-worktree-wave",
 ];
 
 for (const skill of requiredSkills) {
@@ -93,6 +94,7 @@ const requiredCommands = [
   "worktree-merge-back",
   "grill-me",
   "ralph-loop",
+  "ralph-worktree-wave",
   "ralph-status",
   "cancel-ralph",
 ];
@@ -106,6 +108,7 @@ const requiredDocs = [
   "docs/concepts.md",
   "docs/usage.md",
   "docs/ralph-loop.md",
+  "docs/ralph-worktree-wave.md",
   "docs/redeploy.md",
 ];
 
@@ -116,13 +119,19 @@ for (const doc of requiredDocs) {
 const usageLinkChecks = [
   ["README.md", "docs/usage.md"],
   ["README.md", "docs/ralph-loop.md"],
+  ["README.md", "docs/ralph-worktree-wave.md"],
   ["README.md", "docs/redeploy.md"],
   ["docs/install.md", "usage.md"],
   ["docs/install.md", "redeploy.md"],
   ["docs/concepts.md", "usage.md"],
   ["docs/concepts.md", "ralph-loop.md"],
+  ["docs/concepts.md", "ralph-worktree-wave.md"],
   ["docs/usage.md", "ralph-loop.md"],
+  ["docs/usage.md", "ralph-worktree-wave.md"],
   ["docs/usage.md", "redeploy.md"],
+  ["docs/ralph-loop.md", "ralph-worktree-wave.md"],
+  ["docs/ralph-worktree-wave.md", "ralph-loop.md"],
+  ["docs/ralph-worktree-wave.md", "usage.md"],
   ["docs/redeploy.md", "usage.md"],
 ];
 
@@ -134,10 +143,22 @@ for (const [doc, link] of usageLinkChecks) {
 const requiredScripts = [
   "scripts/ralph_loop_state.py",
   "scripts/test_ralph_loop_state.py",
+  "scripts/ralph_worktree_wave_state.py",
+  "scripts/test_ralph_worktree_wave_state.py",
 ];
 
 for (const script of requiredScripts) {
   check(existsSync(join(root, script)), `필수 script 누락: ${script}`);
+}
+
+const gitignore = readFileSync(join(root, ".gitignore"), "utf8");
+for (const ignoredState of [
+  ".codex/ralph-loop.local.json",
+  ".codex/ralph-loop-report.md",
+  ".codex/ralph-worktree-wave.local.json",
+  ".codex/ralph-worktree-wave-report.md",
+]) {
+  check(gitignore.includes(ignoredState), `.gitignore에 local state ignore가 필요합니다: ${ignoredState}`);
 }
 
 const allTextFiles = walk(root).filter((path) =>

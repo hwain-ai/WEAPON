@@ -9,7 +9,7 @@ Weapon은 기능을 많이 넣는 대신, 실제 개발에서 자주 반복되�
 | 깊게 설계 | 새 기능, 구조 변경, 되돌리기 어려운 결정은 바로 구현하면 나중에 비용이 커집니다. | `brainstorming` -> `writing-plans` -> `executing-plans` |
 | 빠르게 처리 | 작은 task 여러 개는 PRD까지 만들기엔 무겁지만, 그냥 채팅으로 던지면 맥락이 사라집니다. | `/fast-tasks` |
 | 안전하게 마무리 | 병렬 작업, TDD, 검증, worktree merge-back은 속도보다 정합성이 먼저입니다. | `subagent-driven-development`, `/worktree-merge-back` |
-| 반복 실행 | 실패한 검증을 고칠 때처럼 완료 조건이 분명하면 같은 prompt를 반복할 수 있습니다. | `/ralph-loop`, `/ralph-status`, `/cancel-ralph` |
+| 반복 실행 | 실패한 검증을 고칠 때처럼 완료 조건이 분명하면 같은 prompt를 반복할 수 있습니다. | `/ralph-loop`, `/ralph-worktree-wave`, `/ralph-status`, `/cancel-ralph` |
 
 여기서 skill(상황별 작업 절차), command(`/`로 부르는 짧은 진입점), hook(세션 시작 같은 이벤트에 붙는 자동 연결 장치)은 도구명은 원어로 유지하되 설명은 한국어로 정리합니다.
 
@@ -25,6 +25,7 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 /worktree-merge-back
 /grill-me
 /ralph-loop
+/ralph-worktree-wave
 /ralph-status
 /cancel-ralph
 ```
@@ -36,6 +37,7 @@ fast-tasks 흐름으로 아래 작은 작업들을 묶어서 처리해줘.
 worktree-merge-back skill 기준으로 feature worktree를 parent에 머지해줘.
 grill-me 방식으로 이 계획을 질문으로 검토해줘.
 ralph-loop skill로 npm test가 통과할 때까지 최대 5회 반복해줘.
+ralph-worktree-wave skill로 실패 test file을 lane으로 나눠 병렬 반복하고 merge-back까지 해줘.
 ```
 
 ## 핵심 원칙
@@ -104,6 +106,24 @@ ralph-loop skill로 npm test가 통과할 때까지 최대 5회 반복해줘.
 
 Ralph Loop는 방향이 흐릿한 설계나 취향 판단에는 맞지 않습니다. 실패한 테스트 수정처럼 완료 기준이 명확한 작업에 씁니다.
 
+## `/ralph-worktree-wave`
+
+`/ralph-worktree-wave`는 main session과 각 git worktree lane에 Ralph Loop를 적용하는 병렬 workflow입니다. 실패 영역을 독립 lane으로 나누고, 각 subagent가 자기 worktree에서 반복 수정한 뒤, DONE lane만 `/worktree-merge-back` 기준으로 parent에 합칩니다.
+
+예시:
+
+```text
+/ralph-worktree-wave
+목표: npm test가 통과할 때까지 실패 영역을 병렬로 고쳐줘.
+완료 약속: ALL TESTS GREEN
+main 최대 반복: 3
+lane 최대 반복: 5
+검증 명령: npm test
+lane 분리 기준: 실패한 test file 기준
+```
+
+이 workflow도 completion promise가 실제로 참일 때만 promise를 출력합니다. push, worktree 제거, branch 삭제는 자동으로 하지 않습니다.
+
 ## 설치
 
 자세한 설치는 [docs/install.md](docs/install.md)를 보세요.
@@ -118,7 +138,7 @@ Ralph Loop는 방향이 흐릿한 설계나 취향 판단에는 맞지 않습니
 
 skill, command, hook, subagent, worktree, Ralph Loop 차이는 [docs/concepts.md](docs/concepts.md)에 정리되어 있습니다.
 
-Ralph Loop의 상태 파일과 반복 동작은 [docs/ralph-loop.md](docs/ralph-loop.md)에 따로 정리되어 있습니다.
+Ralph Loop의 상태 파일과 반복 동작은 [docs/ralph-loop.md](docs/ralph-loop.md)에 따로 정리되어 있습니다. 병렬 worktree lane과 merge-back까지 포함한 흐름은 [docs/ralph-worktree-wave.md](docs/ralph-worktree-wave.md)를 보세요.
 
 ## 출처
 

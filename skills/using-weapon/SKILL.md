@@ -32,6 +32,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 | worktree에서 parent로 머지 | `weapon:worktree-merge-back` |
 | 계획을 질문으로 압박 검토 | `weapon:grill-me` |
 | 같은 prompt를 완료 조건까지 반복 | `weapon:ralph-loop` |
+| Ralph Loop를 worktree lane 병렬 실행과 merge-back까지 조율 | `weapon:ralph-worktree-wave` |
 
 ## Claude와 Codex 차이
 
@@ -69,6 +70,16 @@ Ralph Loop를 쓸 때:
 - 검증이 참이 아니면 `<promise>...</promise>`를 출력하지 않습니다.
 
 방향이 흐릿한 설계, 사용자 취향 판단, 되돌리기 어려운 아키텍처 결정에는 Ralph Loop를 쓰지 않습니다.
+
+## Ralph Worktree Wave 기준
+
+사용자가 Ralph Loop를 subagent와 git worktree 병렬 처리로 실행하고 마지막 merge까지 원하면 `weapon:ralph-worktree-wave`를 사용합니다.
+
+- main session도 Ralph Loop 상태를 갖습니다.
+- 각 subagent lane도 자기 worktree 안에서 Ralph Loop 상태를 갖습니다.
+- 전체 lane 목록과 merge status는 `.codex/ralph-worktree-wave.local.json`으로 관리합니다.
+- 마지막 통합은 `weapon:worktree-merge-back` 기준을 따릅니다.
+- push, worktree remove, branch delete는 자동으로 하지 않습니다.
 
 ## 완료 기준
 

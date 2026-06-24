@@ -8,3 +8,5 @@ dist/
 .weapon/
 .codex/ralph-loop.local.json
 .codex/ralph-loop-report.md
+.codex/ralph-worktree-wave.local.json
+.codex/ralph-worktree-wave-report.md

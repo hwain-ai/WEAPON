@@ -11,6 +11,7 @@
 | Wave | DAG에서 동시에 처리해도 되는 task 묶음 | `wave-subagent-execution` |
 | TDD | 테스트를 먼저 만들고 구현하는 개발 방식 | `test-driven-development` |
 | Ralph Loop | 같은 prompt를 완료 조건까지 반복 실행하는 루프 | `ralph-loop`, `/ralph-status`, `/cancel-ralph` |
+| Ralph Worktree Wave | main session과 worktree lane 모두에서 Ralph Loop를 돌리고 merge-back까지 조율하는 workflow | `/ralph-worktree-wave` |
 
 처음 보면 전부 비슷한 자동화처럼 보이지만, 역할이 다릅니다. command는 문을 여는 리모컨이고, skill은 문을 연 뒤 따라갈 작업 절차입니다. hook은 세션 시작 때 자동으로 붙는 안내문이고, worktree는 같은 repo를 여러 작업대에 나눠 펼쳐 놓는 방식입니다.
 
@@ -52,7 +53,7 @@ Weapon은 모든 작업을 자동으로 병렬 처리하지 않습니다.
 
 ## Ralph Loop와 병렬 처리 차이
 
-Ralph Loop는 병렬 처리 기능이 아닙니다. 같은 prompt를 반복 실행하는 loop(반복 장치)입니다.
+Ralph Loop는 같은 prompt를 반복 실행하는 loop(반복 장치)입니다. 병렬 worktree까지 함께 쓰려면 `/ralph-worktree-wave`처럼 main loop와 lane loop를 나눕니다.
 
 | 항목 | 병렬 subagent | Ralph Loop |
 |---|---|---|
@@ -63,4 +64,16 @@ Ralph Loop는 병렬 처리 기능이 아닙니다. 같은 prompt를 반복 실�
 
 Ralph Loop를 시작하면 `.codex/ralph-loop.local.json`이 생기고, 완료/취소/최대 반복 도달 시 `.codex/ralph-loop-report.md`가 생깁니다. 둘 다 local state라 git에는 넣지 않습니다.
 
-실제 요청 문구와 병렬 작업용 context template은 [usage.md](usage.md)를 보세요. Ralph Loop 전용 흐름은 [ralph-loop.md](ralph-loop.md)를 보세요.
+## 랄프 워크트리 웨이브
+
+`/ralph-worktree-wave`는 병렬 subagent 작업을 Ralph Loop로 감싸는 상위 workflow입니다.
+
+| 층 | 역할 | 상태 |
+|---|---|---|
+| main session | lane 분해, 결과 수집, merge-back, full verification 반복 | parent `.codex/ralph-loop.local.json` |
+| wave state | lane id, branch, worktree, merge status 기록 | parent `.codex/ralph-worktree-wave.local.json` |
+| lane subagent | 자기 worktree에서 focused test가 통과할 때까지 반복 | lane `.codex/ralph-loop.local.json` |
+
+마지막 통합은 `/worktree-merge-back` 기준을 따릅니다. push와 cleanup은 자동으로 하지 않습니다.
+
+실제 요청 문구와 병렬 작업용 context template은 [usage.md](usage.md)를 보세요. Ralph Loop 전용 흐름은 [ralph-loop.md](ralph-loop.md)를 보세요. 병렬 worktree 반복 흐름은 [ralph-worktree-wave.md](ralph-worktree-wave.md)를 보세요.
