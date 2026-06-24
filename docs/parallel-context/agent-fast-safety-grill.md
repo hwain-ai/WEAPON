@@ -19,7 +19,6 @@
 - `skills/risk-annotation/SKILL.md`
 - `skills/change-history/SKILL.md`
 - `skills/grill-me/SKILL.md`
-- `skills/grilling/SKILL.md`
 - `skills/grill-with-docs/SKILL.md`
 
 ## 목표
@@ -32,7 +31,6 @@
 - `work\repos\js-super\commands\fast-tasks.md`
 - `work\repos\js-super\skills\risk-annotation\SKILL.md`
 - `work\repos\js-super\skills\change-history\SKILL.md`
-- `work\repos\MattPocock_grill_me_skills\skills\productivity\grilling\SKILL.md`
 - `work\repos\MattPocock_grill_me_skills\skills\productivity\grill-me\SKILL.md`
 - `work\repos\MattPocock_grill_me_skills\skills\engineering\grill-with-docs\SKILL.md`
 
@@ -40,7 +38,7 @@
 
 - README는 “왜 이 기능을 골랐는지”가 드러나야 한다.
 - `/fast-tasks`는 js-super의 완성도 있는 의도를 살린다: 작고 여러 개인 task를 full workflow 없이 처리.
-- `grilling`은 MattPocock 원본의 “질문을 한 번에 하나씩, 추천 답과 함께”라는 강점을 살린다.
+- `grill-me`는 MattPocock 원본의 “질문을 한 번에 하나씩, 추천 답과 함께”라는 강점을 살린다.
 - `risk-annotation`, `change-history`는 과하게 강제하지 않고 언제 필요한지 분명히 한다.
 
 ## 금지

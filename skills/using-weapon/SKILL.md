@@ -30,7 +30,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 | 테스트 먼저 필요한 구현 | `weapon:test-driven-development` |
 | 작업 완료 전 검증 | `weapon:verification-before-completion` |
 | worktree에서 parent로 머지 | `weapon:worktree-merge-back` |
-| 계획을 질문으로 압박 검토 | `weapon:grilling` |
+| 계획을 질문으로 압박 검토 | `weapon:grill-me` |
 | 같은 prompt를 완료 조건까지 반복 | `weapon:ralph-loop` |
 
 ## Claude와 Codex 차이

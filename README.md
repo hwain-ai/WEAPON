@@ -34,7 +34,7 @@ Codex에서는 slash command보다 자연어와 skill 이름을 기준으로 요
 ```text
 fast-tasks 흐름으로 아래 작은 작업들을 묶어서 처리해줘.
 worktree-merge-back skill 기준으로 feature worktree를 parent에 머지해줘.
-grilling 방식으로 이 계획을 질문으로 검토해줘.
+grill-me 방식으로 이 계획을 질문으로 검토해줘.
 ralph-loop skill로 npm test가 통과할 때까지 최대 5회 반복해줘.
 ```
 

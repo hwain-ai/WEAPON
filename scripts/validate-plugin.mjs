@@ -71,8 +71,8 @@ const requiredSkills = [
   "fast-tasks",
   "risk-annotation",
   "change-history",
+  "grill-me",
   "worktree-merge-back",
-  "grilling",
   "wave-subagent-execution",
   "subagent-driven-development",
   "verification-before-completion",
@@ -82,6 +82,8 @@ const requiredSkills = [
 for (const skill of requiredSkills) {
   check(existsSync(join(root, "skills", skill, "SKILL.md")), `필수 skill 누락: ${skill}`);
 }
+
+check(!existsSync(join(root, "skills", "grilling", "SKILL.md")), "grilling skill은 grill-me로 통일되어야 합니다.");
 
 const requiredCommands = [
   "brainstorm",

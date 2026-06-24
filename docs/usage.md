@@ -10,7 +10,7 @@
 | 방향은 정했고 계획이 필요함 | `/write-plan` | `writing-plans skill 기준으로 구현 계획을 작성해줘` |
 | plan을 실행해야 함 | `/execute-plan` | `executing-plans skill 기준으로 이 plan을 실행해줘` |
 | 작은 task 여러 개를 묶고 싶음 | `/fast-tasks` | `fast-tasks skill로 작은 작업 batch를 처리해줘` |
-| 계획의 허점을 질문으로 찾고 싶음 | `/grill-me` | `grilling 방식으로 이 계획을 질문 검토해줘` |
+| 계획의 허점을 질문으로 찾고 싶음 | `/grill-me` | `grill-me 방식으로 이 계획을 질문 검토해줘` |
 | feature worktree를 parent로 합치고 싶음 | `/worktree-merge-back` | `worktree-merge-back skill로 현재 worktree를 parent에 합쳐줘` |
 | 완료 조건까지 반복하고 싶음 | `/ralph-loop` | `ralph-loop skill로 npm test가 통과할 때까지 반복해줘` |
 

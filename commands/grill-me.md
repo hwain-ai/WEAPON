@@ -4,7 +4,7 @@ description: 계획이나 설계를 질문으로 압박 검토합니다.
 
 # /grill-me
 
-`grilling` skill을 사용합니다.
+`grill-me` skill을 사용합니다.
 
 목표는 사용자를 괴롭히는 것이 아니라, 애매한 결정을 구현 전에 드러내는 것입니다.
 

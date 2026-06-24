@@ -31,7 +31,7 @@ fast-tasks skill로 처리해줘.
 subagent-driven-development skill 기준으로 이 implementation plan을 실행해줘.
 wave-subagent-execution skill로 병렬 가능한 task만 wave로 나눠줘.
 worktree-merge-back skill로 현재 feature worktree를 parent에 머지해줘.
-grilling 방식으로 이 설계의 허점을 질문으로 검토해줘.
+grill-me 방식으로 이 설계의 허점을 질문으로 검토해줘.
 ```
 
 Codex에게는 "무슨 skill을 쓸지"와 "어디까지 해도 되는지"를 같이 주는 것이 좋습니다. 예를 들어 commit, push, Slack 알림, 다른 파일 수정 금지 같은 제약은 요청문에 직접 적습니다.
@@ -146,10 +146,10 @@ worktree-merge-back skill 기준으로 현재 feature worktree를 parent에 merg
 
 ## grill-me 성격의 요청 예시
 
-Codex에서는 `/grill-me`라고만 쓰기보다 `grilling` 또는 "질문형 압박 검토"라는 의도를 같이 쓰면 좋습니다.
+Codex에서는 `/grill-me`라고만 쓰기보다 `grill-me` 또는 "질문형 압박 검토"라는 의도를 같이 쓰면 좋습니다.
 
 ```text
-grilling 방식으로 이 계획을 검토해줘.
+grill-me 방식으로 이 계획을 검토해줘.
 
 규칙:
 - 질문은 한 번에 하나만
@@ -162,12 +162,12 @@ grilling 방식으로 이 계획을 검토해줘.
 예시:
 
 ```text
-grilling skill 기준으로 docs/features/billing-plan.md를 검토해줘.
+grill-me skill 기준으로 docs/features/billing-plan.md를 검토해줘.
 특히 public API 변경, rollback 가능성, 6개월 뒤 유지보수 비용을 봐줘.
 바로 구현하지 말고 질문으로만 진행해줘.
 ```
 
-좋은 grilling은 반박을 위한 반박이 아니라, 구현 전에 애매한 결정을 밖으로 꺼내는 과정입니다.
+좋은 grill-me는 반박을 위한 반박이 아니라, 구현 전에 애매한 결정을 밖으로 꺼내는 과정입니다.
 
 ## 병렬 처리를 위해 사용자가 남기면 좋은 context
 
