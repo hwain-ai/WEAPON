@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "weapon",
+  "description": "한국어 우선 개발 workflow 패키지 marketplace: 계획, TDD, 빠른 task 묶음, subagent 분업, Ralph Loop, worktree merge-back",
+  "owner": {
+    "name": "immortal0900"
+  },
+  "plugins": [
+    {
+      "name": "weapon",
+      "source": "./",
+      "description": "한국어 우선 개발 workflow 패키지: 계획, TDD, 빠른 task 묶음, subagent 분업, Ralph Loop, worktree merge-back",
+      "category": "development"
+    }
+  ]
+}
