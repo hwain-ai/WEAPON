@@ -282,7 +282,7 @@ Reviewer:
 **필수 workflow skills:**
 
 - `weapon:using-git-worktrees`: 격리 workspace 확인 또는 생성.
-- `weapon:writing-plans`: 이 skill이 실행할 plan 작성.
+- `weapon:prd-spec`: 이 skill이 실행할 plan 작성.
 - `weapon:requesting-code-review`: final whole-branch review template.
 - `weapon:finishing-a-development-branch`: 모든 task 후 branch 완료 처리.
 

@@ -5,7 +5,7 @@
 아래 파일만 수정한다.
 
 - `skills/brainstorming/SKILL.md`
-- `skills/writing-plans/SKILL.md`
+- `skills/prd-spec/SKILL.md`
 - `skills/executing-plans/SKILL.md`
 - `skills/test-driven-development/SKILL.md`
 - `skills/verification-before-completion/SKILL.md`

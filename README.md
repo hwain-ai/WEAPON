@@ -6,7 +6,8 @@ Weapon은 기능을 많이 넣는 대신, 실제 개발에서 자주 반복되�
 
 | 순간 | 왜 필요한가 | 대표 진입점 |
 |---|---|---|
-| 깊게 설계 | 새 기능, 구조 변경, 되돌리기 어려운 결정은 바로 구현하면 나중에 비용이 커집니다. | `brainstorming` -> `writing-plans` -> `executing-plans` |
+| 깊게 설계 | 새 기능, 구조 변경, 되돌리기 어려운 결정은 바로 구현하면 나중에 비용이 커집니다. | `brainstorming` -> `prd-spec` -> `executing-plans` |
+| 요구사항을 계획으로 | PRD는 있는데 요구사항에 번호가 없으면 무엇이 구현됐는지 대조할 수 없습니다. | `/prd-spec` |
 | 빠르게 처리 | 작은 task 여러 개는 PRD까지 만들기엔 무겁지만, 그냥 채팅으로 던지면 맥락이 사라집니다. | `/fast-tasks` |
 | 안전하게 마무리 | 병렬 작업, TDD, 검증, worktree merge-back은 속도보다 정합성이 먼저입니다. | `subagent-driven-development`, `/worktree-merge-back` |
 | 반복 실행 | 실패한 검증을 고칠 때처럼 완료 조건이 분명하면 같은 prompt를 반복할 수 있습니다. | `/ralph-loop`, `/ralph-worktree-wave`, `/ralph-status`, `/cancel-ralph` |
@@ -19,7 +20,7 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 
 ```text
 /brainstorm
-/write-plan
+/prd-spec
 /execute-plan
 /fast-tasks
 /worktree-merge-back
@@ -47,6 +48,31 @@ ralph-worktree-wave skill로 실패 test file을 lane으로 나눠 병렬 반복
 - 작은 작업은 가볍게, 위험한 작업은 계획과 검증을 강화합니다.
 - 병렬 처리는 자동 마법이 아닙니다. 독립 task이고 subagent(분업 agent)를 사용할 수 있을 때만 나눕니다.
 - Ralph Loop는 자동 병렬처리가 아니라 같은 prompt를 완료 조건까지 반복하는 루프입니다. 병렬/분업은 task를 나누는 방식이고, Ralph Loop는 하나의 작업을 반복하는 방식입니다.
+
+## `/prd-spec`
+
+`/prd-spec`은 요구사항을 문서 계층으로 펼치고 실행 계획까지 만드는 경로입니다. `/brainstorm`이 방향이 흐릿할 때 대화로 좁혀 가는 경로라면, `/prd-spec`은 무엇을 만들지 이미 정해진 상태에서 씁니다.
+
+PRD는 보통 목표, 전역 제약, 충족해야 할 요구사항 다수로 이뤄집니다. 이 상태로는 요구사항에 식별자가 없어 무엇이 구현됐는지 대조할 수 없습니다. `/prd-spec`은 요구사항마다 `요구사항-01` 같은 번호를 붙이고, 그 번호가 세 계층을 관통하게 만듭니다.
+
+```text
+/prd-spec docs/prd.md
+/prd-spec init
+/prd-spec sync
+```
+
+동작 흐름:
+
+1. PRD를 목표, `공통규칙`(전역 제약), `요구사항`으로 분해합니다.
+2. 검증 불가능한 표현, 요구사항 충돌, 구현 선택이 요구사항인 척하는 항목을 진단하고 추천안과 근거를 붙여 한 번에 묻습니다.
+3. `docs/product-specs/`에 무엇을 만드는지 씁니다. 승인받고 넘어갑니다.
+4. `docs/design-docs/`에 어떻게 만드는지 씁니다. 되돌리기 어려운 결정에는 대안 2~3개를 비교합니다.
+5. `docs/exec-plans/active/`에 실행 계획을 씁니다. 작업마다 파일 목록, 앞뒤 작업과의 계약, 실패하는 테스트부터 commit까지의 단계를 적습니다.
+6. `AGENTS.md`와 규범 문서를 갱신하고 `traceability.md`에 추적 매트릭스를 남깁니다.
+
+규범 문서(`ARCHITECTURE.md`, `SECURITY.md`, `RELIABILITY.md`, `QUALITY_SCORE.md`, `PRODUCT_SENSE.md`)는 **PRD에 근거가 있을 때만** 만들거나 고칩니다. 근거 없이 채운 문서는 나중에 합의 사항인지 추측인지 구별할 수 없기 때문입니다. 만들지 않은 문서와 그 이유는 완료 보고에 남습니다.
+
+`/brainstorm`으로 방향을 먼저 정했다면, 그 산출물을 `/prd-spec`의 입력으로 넘깁니다. brainstorm 문서는 "왜 이 방향인가"라는 합의 기록으로 남고, `/prd-spec`이 만드는 문서는 "무엇을 만드는가"라는 번호 붙은 요구사항이 됩니다.
 
 ## `/fast-tasks`
 

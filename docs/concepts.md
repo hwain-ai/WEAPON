@@ -3,8 +3,8 @@
 | 개념 | 한 줄 설명 | Weapon에서의 예 |
 |---|---|---|
 | Skill | agent가 특정 상황에서 따라야 하는 작업 절차 | `test-driven-development`, `fast-tasks` |
-| Command | 사용자가 `/`로 직접 부르는 짧은 진입점 | `/fast-tasks`, `/grill-me`, `/ralph-loop` |
-| Hook | 세션 시작 같은 이벤트 때 자동으로 실행되는 연결 장치 | `session-start-codex` |
+| Command | 사용자가 `/`로 직접 부르는 짧은 진입점 (Codex는 `$`) | `/using-weapon`, `/fast-tasks`, `/grill-me` |
+| Hook | 이벤트 때 자동으로 실행되는 연결 장치 | 현재 Weapon에는 등록된 hook이 없음 |
 | Subagent | 큰 작업을 나눠 맡기는 별도 agent | `subagent-driven-development` |
 | Worktree | 같은 git repo를 별도 폴더에서 병렬 작업하는 방식 | `using-git-worktrees`, `worktree-merge-back` |
 | DAG | task 사이의 선후 관계를 표시한 의존 그래프 | `/fast-tasks`의 병렬화 계획 |
@@ -13,7 +13,7 @@
 | Ralph Loop | 같은 prompt를 완료 조건까지 반복 실행하는 루프 | `ralph-loop`, `/ralph-status`, `/cancel-ralph` |
 | Ralph Worktree Wave | main session과 worktree lane 모두에서 Ralph Loop를 돌리고 merge-back까지 조율하는 workflow | `/ralph-worktree-wave` |
 
-처음 보면 전부 비슷한 자동화처럼 보이지만, 역할이 다릅니다. command는 문을 여는 리모컨이고, skill은 문을 연 뒤 따라갈 작업 절차입니다. hook은 세션 시작 때 자동으로 붙는 안내문이고, worktree는 같은 repo를 여러 작업대에 나눠 펼쳐 놓는 방식입니다.
+처음 보면 전부 비슷한 자동화처럼 보이지만, 역할이 다릅니다. command는 사용자가 직접 입력해 workflow를 시작하는 진입점이고, skill은 그 진입점이 불러오는 작업 절차입니다. hook은 사용자 입력 없이 특정 이벤트에 자동 실행되는 장치인데, Weapon은 이제 hook을 쓰지 않습니다. 규칙은 `/using-weapon`을 호출할 때만 들어옵니다. worktree는 같은 repo를 여러 작업 폴더로 나눠 병렬 작업하는 방식입니다.
 
 ## 자동 병렬 처리에 대한 오해
 

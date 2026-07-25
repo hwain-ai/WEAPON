@@ -22,14 +22,14 @@ description: "기능 생성, 컴포넌트 작성, 동작 변경 같은 창의적
 아래 항목마다 task(작업 항목)를 만들고 순서대로 완료한다.
 
 1. **프로젝트 맥락 탐색** - 파일, 문서, 최근 commit(커밋)을 확인한다.
-2. **visual companion(시각 보조 도구)을 필요한 순간에만 제안** - 처음부터 제안하지 않는다. 어떤 질문이 말보다 그림으로 더 명확해지는 첫 순간에 별도 메시지로 제안한다. 승인되면 사용자의 browser tab(브라우저 탭)이 열린다. 시각 질문이 끝까지 없다면 제안하지 않는다. 아래 시각 보조 도구 섹션을 참고한다.
+2. **visual companion(시각 보조 도구)을 필요한 순간에만 제안** - 판단 기준과 제안 문구는 아래 "시각 보조 도구" 섹션을 따른다. 시각 질문이 끝까지 없다면 이 항목은 건너뛴다.
 3. **명확화 질문** - 한 번에 하나씩 목적, 제약, 성공 기준을 이해한다.
 4. **2-3개 접근 제안** - trade-off(장단점)와 추천안을 함께 제시한다.
 5. **설계 제시** - 복잡도에 맞게 section(구역)을 나누고, 각 section마다 사용자 승인을 받는다.
 6. **설계 문서 작성** - `docs/weapon/specs/YYYY-MM-DD-<topic>-design.md`에 저장하고 commit한다.
 7. **spec 자기 검토** - placeholder(빈칸), 모순, 모호함, scope(범위)를 빠르게 점검한다.
 8. **사용자의 작성된 spec 검토** - 다음 단계로 가기 전에 사용자가 spec 파일을 검토하게 한다.
-9. **구현으로 전환** - `writing-plans` skill을 호출해 구현 계획을 만든다.
+9. **구현으로 전환** - `prd-spec` skill을 호출해 방금 쓴 설계 문서를 요구사항 번호가 붙은 문서 계층과 실행 계획으로 펼친다. 이 호출은 브레인스토밍의 마지막 행동이며 한 번만 한다. `frontend-design`, `mcp-builder` 같은 다른 구현 skill은 호출하지 않는다.
 
 ## 흐름
 
@@ -43,7 +43,7 @@ digraph brainstorming {
     "설계 문서 작성" [shape=box];
     "Spec 자기 검토\n(바로 수정)" [shape=box];
     "사용자가 spec 승인?" [shape=diamond];
-    "writing-plans skill 호출" [shape=doublecircle];
+    "prd-spec skill 호출" [shape=doublecircle];
 
     "프로젝트 맥락 탐색" -> "명확화 질문";
     "명확화 질문" -> "2-3개 접근 제안";
@@ -54,11 +54,9 @@ digraph brainstorming {
     "설계 문서 작성" -> "Spec 자기 검토\n(바로 수정)";
     "Spec 자기 검토\n(바로 수정)" -> "사용자가 spec 승인?";
     "사용자가 spec 승인?" -> "설계 문서 작성" [label="변경 요청"];
-    "사용자가 spec 승인?" -> "writing-plans skill 호출" [label="승인"];
+    "사용자가 spec 승인?" -> "prd-spec skill 호출" [label="승인"];
 }
 ```
-
-**마지막 상태는 `writing-plans` 호출이다.** `frontend-design`, `mcp-builder` 또는 다른 구현 skill을 호출하지 않는다. 브레인스토밍 다음에 호출하는 유일한 skill은 `writing-plans`다.
 
 ## 절차
 
@@ -123,12 +121,7 @@ spec 검토 loop가 통과되면, 다음으로 넘어가기 전에 사용자에�
 
 > "`<path>`에 spec을 작성하고 commit했습니다. 구현 계획을 쓰기 전에 변경할 부분이 있는지 검토해 주세요."
 
-사용자 응답을 기다린다. 변경 요청이 있으면 반영하고 spec 검토 loop를 다시 돈다. 사용자가 승인한 뒤에만 진행한다.
-
-**구현:**
-
-- `writing-plans` skill을 호출해 자세한 구현 계획을 만든다.
-- 다른 skill은 호출하지 않는다. 다음 단계는 `writing-plans`뿐이다.
+사용자 응답을 기다린다. 변경 요청이 있으면 반영하고 spec 검토 loop를 다시 돈다. 사용자가 승인한 뒤에만 진행한다. 승인되면 체크리스트 9번(`prd-spec` 호출)으로 넘어가고, 여기서 브레인스토밍은 끝난다.
 
 ## 핵심 원칙
 
@@ -156,5 +149,4 @@ Visual companion은 mockup(시안), diagram(도식), visual option(시각적 선
 
 UI 주제라고 자동으로 시각 질문은 아니다. "이 맥락에서 personality가 무엇을 뜻하나요?"는 개념 질문이므로 terminal을 쓴다. "어떤 wizard layout이 더 낫나요?"는 시각 질문이므로 브라우저를 쓴다.
 
-사용자가 companion에 동의하면 계속 진행하기 전에 자세한 guide(가이드)를 읽는다.
-`skills/brainstorming/visual-companion.md`
+사용자가 companion에 동의하면 계속 진행하기 전에 이 directory의 [visual-companion.md](visual-companion.md)에서 자세한 guide(가이드)를 읽는다.

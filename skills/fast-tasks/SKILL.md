@@ -20,7 +20,7 @@ description: 작은 task 5~15개를 PRD 없이 빠르게 묶어 처리할 때 �
 - task 간 의존성이 복잡한 변경
 - 사용자가 깊은 설계를 원한 경우
 
-이 경우 `brainstorming` -> `writing-plans` -> `executing-plans` 흐름을 씁니다.
+이 경우 `brainstorming` -> `prd-spec` -> `executing-plans` 흐름을 씁니다.
 
 ## 진행 순서
 

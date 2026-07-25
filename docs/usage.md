@@ -7,7 +7,7 @@
 | 지금 상태 | Claude Code | Codex |
 |---|---|---|
 | 아이디어가 흐릿함 | `/brainstorm` | `brainstorming skill로 선택지부터 정리해줘` |
-| 방향은 정했고 계획이 필요함 | `/write-plan` | `writing-plans skill 기준으로 구현 계획을 작성해줘` |
+| 방향은 정했고 계획이 필요함 | `/prd-spec` | `prd-spec skill 기준으로 구현 계획을 작성해줘` |
 | plan을 실행해야 함 | `/execute-plan` | `executing-plans skill 기준으로 이 plan을 실행해줘` |
 | 작은 task 여러 개를 묶고 싶음 | `/fast-tasks` | `fast-tasks skill로 작은 작업 batch를 처리해줘` |
 | 계획의 허점을 질문으로 찾고 싶음 | `/grill-me` | `grill-me 방식으로 이 계획을 질문 검토해줘` |
@@ -66,7 +66,7 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 
 ```text
 /brainstorm
-/write-plan
+/prd-spec
 /execute-plan
 /fast-tasks
 /grill-me
@@ -82,13 +82,13 @@ Claude Code에서는 slash command(슬래시로 직접 호출하는 명령)를 �
 큰 기능이나 되돌리기 어려운 변경은 보통 이 순서가 좋습니다.
 
 ```text
-/brainstorm -> /write-plan -> /execute-plan
+/brainstorm -> /prd-spec -> /execute-plan
 ```
 
 중간에 계획이 불안하면 `/grill-me`를 끼웁니다.
 
 ```text
-/brainstorm -> /grill-me -> /write-plan -> /grill-me -> /execute-plan
+/brainstorm -> /grill-me -> /prd-spec -> /grill-me -> /execute-plan
 ```
 
 작고 독립적인 일이 여러 개면 `/fast-tasks`를 씁니다.
@@ -114,7 +114,7 @@ push와 worktree 삭제는 하지 말고, merge 결과만 알려줘.
 | command | 언제 쓰나 | 내부에서 일어나는 일 | 안 맞는 경우 |
 |---|---|---|---|
 | `/brainstorm` | 방향이 흐릿하고 선택지가 필요할 때 | 목표 확인 -> 접근 2~3개 제시 -> trade-off 비교 -> 사용자가 방향 선택 | 단순 오타 수정, 이미 계획이 확정된 작업 |
-| `/write-plan` | 방향을 구현 가능한 계획으로 바꿀 때 | 관련 파일 확인 -> task 분해 -> 검증 기준 추가 -> 위험 결정 표시 | 방향 자체가 아직 정해지지 않은 작업 |
+| `/prd-spec` | 방향을 구현 가능한 계획으로 바꿀 때 | 관련 파일 확인 -> task 분해 -> 검증 기준 추가 -> 위험 결정 표시 | 방향 자체가 아직 정해지지 않은 작업 |
 | `/execute-plan` | plan을 실제 코드 변경으로 실행할 때 | plan 검토 -> git 상태 확인 -> task 실행 -> 검증 -> 최종 요약 | plan에 큰 빈칸이나 모순이 있는 작업 |
 | `/fast-tasks` | 작은 task 여러 개를 가볍게 묶을 때 | task 추출 -> 짧은 질문 -> tasks.md 작성 -> Chain/Independent 분류 -> 가능하면 병렬 | DB schema, 인증, 결제, public API 변경 |
 | `/grill-me` | 계획의 허점을 질문으로 찾을 때 | 코드/문서 확인 -> 질문 하나씩 제시 -> 추천 답변과 근거 제공 | 완성된 diff의 코드 리뷰가 필요한 상황 |

@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,7 +22,7 @@ function walk(dir) {
   const out = [];
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (name === ".git" || name === "node_modules") continue;
+    if (name === ".git" || name === "node_modules" || name === ".claude") continue;
     if (statSync(path).isDirectory()) out.push(...walk(path));
     else out.push(path);
   }
@@ -60,13 +59,13 @@ check(codex.skills === "./skills/", "Codex manifest skills 경로가 ./skills/�
 check(codex.hooks === "./hooks/hooks-codex.json", "Codex manifest hooks 경로가 ./hooks/hooks-codex.json이어야 합니다.");
 check(existsSync(join(root, codex.skills ?? "")), "Codex manifest의 skills 경로가 존재해야 합니다.");
 check(existsSync(join(root, codex.hooks ?? "")), "Codex manifest의 hooks 경로가 존재해야 합니다.");
-check(Boolean(hooks.hooks?.SessionStart), "Claude hooks.json에 SessionStart가 있어야 합니다.");
-check(Boolean(codexHooks.hooks?.SessionStart), "Codex hooks-codex.json에 SessionStart가 있어야 합니다.");
+check(!hooks.hooks?.SessionStart, "Claude hooks.json에 SessionStart가 없어야 합니다. bootstrap은 /using-weapon으로만 진입합니다.");
+check(!codexHooks.hooks?.SessionStart, "Codex hooks-codex.json에 SessionStart가 없어야 합니다. bootstrap은 $using-weapon으로만 진입합니다.");
 
 const requiredSkills = [
   "using-weapon",
   "brainstorming",
-  "writing-plans",
+  "prd-spec",
   "executing-plans",
   "fast-tasks",
   "risk-annotation",
@@ -87,8 +86,9 @@ for (const skill of requiredSkills) {
 check(!existsSync(join(root, "skills", "grilling", "SKILL.md")), "grilling skill은 grill-me로 통일되어야 합니다.");
 
 const requiredCommands = [
+  "using-weapon",
   "brainstorm",
-  "write-plan",
+  "prd-spec",
   "execute-plan",
   "fast-tasks",
   "worktree-merge-back",
@@ -206,31 +206,17 @@ if (existsSync(codexToolsPath)) {
   check(!codexTools.includes("| `wait` |"), "Codex tool mapping에 낡은 wait 매핑이 남아 있습니다.");
 }
 
-function runHook(scriptName, env) {
-  try {
-    const runner = join(root, "hooks", "run-hook.cmd");
-    const output = process.platform === "win32"
-      ? execFileSync("cmd.exe", ["/c", runner, scriptName], {
-          cwd: root,
-          env: { ...process.env, ...env },
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "pipe"],
-        })
-      : execFileSync("bash", [runner, scriptName], {
-          cwd: root,
-          env: { ...process.env, ...env },
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "pipe"],
-        });
-    JSON.parse(output);
-    check(output.includes("using-weapon"), `${scriptName} 출력에 using-weapon context가 있어야 합니다.`);
-  } catch (error) {
-    failures.push(`${scriptName} dry-run 실패: ${error.message}`);
-  }
-}
+// SessionStart 자동 주입은 비활성화했고 bootstrap은 /using-weapon으로만 진입한다.
+// 아래 script들은 실행되지 않지만, 나중에 hook을 다시 붙일 때 재작성 비용이 크므로 보존한다.
+const preservedHookScripts = [
+  "hooks/run-hook.cmd",
+  "hooks/session-start",
+  "hooks/session-start-codex",
+];
 
-runHook("session-start-codex", { PLUGIN_ROOT: root });
-runHook("session-start", { CLAUDE_PLUGIN_ROOT: root });
+for (const script of preservedHookScripts) {
+  check(existsSync(join(root, script)), `보존 대상 hook script 누락: ${script}`);
+}
 
 if (failures.length > 0) {
   console.error("검증 실패:");
@@ -238,4 +224,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log("검증 통과: manifest, hooks, skills, commands, branding, dry-run");
+console.log("검증 통과: manifest, hooks, skills, commands, branding");

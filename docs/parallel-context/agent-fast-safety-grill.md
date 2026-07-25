@@ -9,7 +9,7 @@
 - `docs/concepts.md`
 - `docs/install.md`
 - `commands/brainstorm.md`
-- `commands/write-plan.md`
+- `commands/prd-spec.md`
 - `commands/execute-plan.md`
 - `commands/fast-tasks.md`
 - `commands/worktree-merge-back.md`

@@ -1,11 +1,13 @@
 ---
 name: using-weapon
-description: 세션 시작 시 Weapon의 기본 언어, skill 선택, Claude/Codex 차이를 알려주는 bootstrap skill.
+description: Weapon의 기본 언어, skill 선택, Claude/Codex 차이를 알려주는 bootstrap skill. `/using-weapon`(Codex는 `$using-weapon`)으로 명시 호출한다.
 ---
 
 # Weapon 사용 기준
 
 Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입니다.
+
+이 skill은 자동으로 주입되지 않습니다. Claude Code에서는 `/using-weapon`, Codex에서는 `$using-weapon`으로 호출할 때만 세션에 들어옵니다.
 
 ## 기본 규칙
 
@@ -21,7 +23,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 | 상황 | 먼저 볼 skill |
 |---|---|
 | 아이디어/방향이 흐림 | `weapon:brainstorming` |
-| 계획을 실행 가능한 단계로 바꿔야 함 | `weapon:writing-plans` |
+| PRD나 요구사항을 문서로 펼치고 실행 계획까지 만들어야 함 | `weapon:prd-spec` |
 | 계획을 구현해야 함 | `weapon:executing-plans` |
 | 작은 task 여러 개를 빠르게 처리 | `weapon:fast-tasks` |
 | 독립 task를 나눠 맡길 수 있음 | `weapon:dispatching-parallel-agents` |
@@ -36,9 +38,15 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 
 ## Claude와 Codex 차이
 
-- Claude Code에서는 `commands/`의 slash command를 진입점으로 쓸 수 있습니다.
-- Codex에서는 slash command보다 자연어 요청과 skill 이름을 기준으로 쓰는 것을 권장합니다.
+| 항목 | Claude Code | Codex |
+|---|---|---|
+| bootstrap 호출 | `/using-weapon` | `$using-weapon` |
+| workflow 진입점 | `commands/`의 slash command | `$` 호출 또는 자연어 + skill 이름 |
+| subagent 병렬 | Agent 도구 | multi-agent 기능이 켜져 있을 때만 |
+
+- 세션 시작 자동 주입은 없습니다. 필요한 시점에 직접 호출합니다.
 - subagent 병렬 처리는 실행 환경이 multi-agent 도구를 제공할 때만 가능합니다.
+- 도구 이름은 실행 환경의 것을 씁니다. 대응표는 `references/claude-code-tools.md`와 `references/codex-tools.md`에 있습니다.
 
 ## 작업 크기 판단
 

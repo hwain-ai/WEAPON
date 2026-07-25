@@ -6,7 +6,7 @@ Claude Code에서는 아래처럼 `/`로 command를 직접 부를 수 있습니�
 
 ```text
 /brainstorm
-/write-plan
+/prd-spec
 /execute-plan
 /fast-tasks
 /grill-me
@@ -31,13 +31,13 @@ command와 skill은 역할이 다릅니다.
 큰 기능이나 되돌리기 어려운 변경은 보통 아래 순서가 좋습니다.
 
 ```text
-/brainstorm -> /write-plan -> /execute-plan
+/brainstorm -> /prd-spec -> /execute-plan
 ```
 
 중간에 계획이 불안하면 `/grill-me`를 끼웁니다.
 
 ```text
-/brainstorm -> /grill-me -> /write-plan -> /grill-me -> /execute-plan
+/brainstorm -> /grill-me -> /prd-spec -> /grill-me -> /execute-plan
 ```
 
 작고 독립적인 일이 여러 개면 `/fast-tasks`를 씁니다.
@@ -109,7 +109,7 @@ README를 처음 보는 사람이 바로 설치까지 따라오게 만들고 싶
 5. 추천안은 말하되, 최종 방향은 사용자가 고르게 합니다.
 6. 사용자가 방향을 고르면 section별 설계를 제시하고 확인합니다.
 7. 충분히 합의되면 spec(구현 전 요구사항 문서) 형태로 정리합니다.
-8. 다음 단계는 보통 `/write-plan`입니다.
+8. 다음 단계는 보통 `/prd-spec`입니다.
 
 ### 안 맞는 경우
 
@@ -118,11 +118,11 @@ README를 처음 보는 사람이 바로 설치까지 따라오게 만들고 싶
 - 사용자가 이미 승인한 plan을 실행만 하면 되는 상황
 - 5~15개의 작은 task를 한꺼번에 처리하려는 상황
 
-이럴 때는 `/fast-tasks`, `/write-plan`, `/execute-plan` 쪽이 더 맞습니다.
+이럴 때는 `/fast-tasks`, `/prd-spec`, `/execute-plan` 쪽이 더 맞습니다.
 
-## `/write-plan`
+## `/prd-spec`
 
-`/write-plan`은 합의된 방향이나 spec을 실제 구현 가능한 plan(실행 계획)으로 바꾸는 command입니다.
+`/prd-spec`은 합의된 방향이나 spec을 실제 구현 가능한 plan(실행 계획)으로 바꾸는 command입니다.
 
 ### 언제 쓰나
 
@@ -134,7 +134,7 @@ README를 처음 보는 사람이 바로 설치까지 따라오게 만들고 싶
 ### 입력 예시
 
 ```text
-/write-plan
+/prd-spec
 docs/weapon/specs/2026-06-24-onboarding-design.md 기준으로 구현 계획을 작성해줘.
 테스트와 rollback 기준까지 포함해줘.
 ```
@@ -142,7 +142,7 @@ docs/weapon/specs/2026-06-24-onboarding-design.md 기준으로 구현 계획을 
 사용자가 spec 파일을 따로 만들지 않았더라도, 대화에서 합의된 내용이 충분히 명확하면 이렇게 요청할 수 있습니다.
 
 ```text
-/write-plan
+/prd-spec
 방금 정한 README 설치 가이드 개선 방향을 실행 가능한 단계로 바꿔줘.
 ```
 
@@ -214,7 +214,7 @@ docs/weapon/plans/2026-06-24-parser-cleanup.md 를 subagent-driven 방식으로 
 - 현재 branch나 worktree가 안전하지 않은 경우
 - main/master에서 구현을 시작해도 되는지 사용자가 명시하지 않은 경우
 
-이럴 때는 멈추고 `/brainstorm` 또는 `/write-plan`으로 돌아가는 편이 안전합니다.
+이럴 때는 멈추고 `/brainstorm` 또는 `/prd-spec`으로 돌아가는 편이 안전합니다.
 
 ## `/fast-tasks`
 
@@ -257,7 +257,7 @@ docs/weapon/plans/2026-06-24-parser-cleanup.md 를 subagent-driven 방식으로 
 - 사용자가 깊은 의사결정 비교를 원하는 상황
 - 하나의 큰 기능을 여러 작은 문장으로만 쪼개 놓은 상황
 
-이런 경우는 `/brainstorm -> /write-plan -> /execute-plan` 흐름으로 올리는 편이 좋습니다.
+이런 경우는 `/brainstorm -> /prd-spec -> /execute-plan` 흐름으로 올리는 편이 좋습니다.
 
 ## `/grill-me`
 
@@ -363,7 +363,7 @@ parent: C:\01.project\weapon
 | 지금 상태 | 고를 command |
 |---|---|
 | 아이디어가 흐릿하다 | `/brainstorm` |
-| 방향은 정했고 실행 계획이 필요하다 | `/write-plan` |
+| 방향은 정했고 실행 계획이 필요하다 | `/prd-spec` |
 | plan이 있고 구현하면 된다 | `/execute-plan` |
 | 작은 task 여러 개를 가볍게 묶고 싶다 | `/fast-tasks` |
 | 계획의 허점을 질문으로 찾고 싶다 | `/grill-me` |

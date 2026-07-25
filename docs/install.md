@@ -9,7 +9,7 @@ private repo(비공개 저장소) 접근 권한이 있는 계정에서 설치합
 /plugin install weapon@weapon
 ```
 
-설치 후 새 세션을 열면 `hooks/session-start`가 `skills/using-weapon/SKILL.md`를 bootstrap context(세션 시작 안내문)로 넣습니다.
+설치해도 세션에 자동으로 들어오는 내용은 없습니다. Weapon 기준을 세우려면 `/using-weapon`을 직접 호출합니다.
 
 ## Codex 설치
 
@@ -20,17 +20,28 @@ Codex용 plugin manifest(설치 메타데이터)는 `.codex-plugin/plugin.json`�
 | 항목 | 경로 |
 |---|---|
 | skills | `./skills/` |
-| hooks | `./hooks/hooks-codex.json` |
+| hooks | `./hooks/hooks-codex.json` (SessionStart 없음) |
 | bootstrap skill | `skills/using-weapon/SKILL.md` |
 
-Codex에서 설치한 뒤 새 세션을 열면 `hooks/session-start-codex`가 한국어 기본 동작과 Weapon skill 사용 규칙을 주입합니다.
+Codex에서도 자동 주입은 없습니다. `$using-weapon`으로 직접 호출합니다.
+
+## 진입 방식
+
+Weapon은 세션 시작 시 아무것도 주입하지 않습니다. 필요한 시점에 명시적으로 호출합니다.
+
+| 환경 | bootstrap 호출 | workflow 호출 예 |
+|---|---|---|
+| Claude Code | `/using-weapon` | `/brainstorm`, `/prd-spec`, `/execute-plan` |
+| Codex | `$using-weapon` | `$brainstorm`, `$prd-spec`, `$execute-plan` |
+
+`hooks/` 아래 script는 남아 있지만 등록되어 있지 않아 실행되지 않습니다. 나중에 hook을 다시 붙일 때 재사용할 수 있도록 보존한 것입니다.
 
 ## 설치 후 확인
 
-새 세션에서 아래처럼 자연어로 호출해 봅니다.
+새 세션에서 아래를 호출해 봅니다.
 
 ```text
-using-weapon 기준으로 현재 세션에서 어떤 skill을 쓸 수 있는지 요약해줘.
+/using-weapon
 ```
 
 정상이라면 한국어 기본 응답, 관련 skill 먼저 읽기, 작은 일과 위험한 일을 다르게 다루는 규칙이 안내됩니다.
@@ -53,7 +64,8 @@ npm test
 - manifest가 가리키는 경로 존재 확인
 - 주요 command와 skill 존재 확인
 - 잘못된 원본 repo 정체성 문자열 잔존 여부 확인
-- hook dry-run JSON 출력 확인
+- SessionStart 자동 주입이 없는지 확인
+- 보존 대상 hook script 존재 확인
 - Ralph Loop helper script unit test 확인
 
 Ralph Loop는 Python 표준 라이브러리만 쓰는 helper script를 포함합니다. 따로 확인하려면 아래 명령을 실행합니다.
