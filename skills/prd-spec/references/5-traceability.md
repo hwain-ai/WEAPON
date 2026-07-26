@@ -93,6 +93,29 @@ git log -1 --format=%cd --date=short -- docs/design-docs/2026-07-otp-auth.md
 
 PRD가 바뀌었거나 시간이 지나 문서가 어긋났을 때 실행한다.
 
+"SMS를 이메일로 바꿔달라"처럼 고칠 대상이 이미 정해져 있으면 아래 감지 단계를 건너뛰고 바로 `references/6-change-propagation.md`의 변경 전파 절차로 들어간다. 고칠 대상을 모르면 전체를 점검하고, **점검 중 spec 수정이 발견되면 변경 전파로 넘긴다.**
+
+### 0. spec 직접 수정 감지 (점검보다 먼저)
+
+사용자가 `docs/product-specs/` 파일을 직접 고쳐놓고 sync를 호출하는 경우가 가장 흔하다. 그래서 전체 점검 전에 spec 수정부터 확인한다.
+
+```bash
+# 아직 커밋 안 된 spec 수정
+git diff --name-only -- docs/product-specs/
+git status --short docs/product-specs/
+
+# 마지막 sync 이후 커밋된 spec 수정
+git log -5 --format="%h %ad %s" --date=short -- docs/product-specs/
+```
+
+수정이 발견되면:
+
+1. `git diff`로 바뀐 요구사항 번호를 특정한다. 문구만 바뀌었는지, 판정 기준이 달라졌는지, 항목이 추가·삭제됐는지 구분한다.
+2. 바뀐 번호마다 `references/6-change-propagation.md`의 "상황 가" 절차로 전파한다. 이미 spec은 사용자가 고쳐놨으므로 1계층 수정은 건너뛰고, **영향 범위 조사 -> design-docs 수정 -> 승인 -> exec-plans 수정 -> 승인**부터 시작한다.
+3. 전파를 마친 뒤 아래 점검으로 돌아와 나머지가 어긋나지 않았는지 확인한다.
+
+spec 수정이 없으면 바로 아래 절차로 간다.
+
 ### 절차
 
 1. **점검 먼저.** 위 4종 점검을 돌려 현재 상태를 파악한다. 무엇이 어긋났는지 모르고 고치기 시작하면 멀쩡한 문서까지 건드린다.

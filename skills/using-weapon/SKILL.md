@@ -24,6 +24,7 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 |---|---|
 | 아이디어/방향이 흐림 | `weapon:brainstorming` |
 | PRD나 요구사항을 문서로 펼치고 실행 계획까지 만들어야 함 | `weapon:prd-spec` |
+| spec이 바뀌어 기존 문서 계층에 전파해야 함 | `weapon:prd-spec` 문서 맞추기 모드 (`/prd-spec sync`) |
 | 계획을 구현해야 함 | `weapon:executing-plans` |
 | 작은 task 여러 개를 빠르게 처리 | `weapon:fast-tasks` |
 | 독립 task를 나눠 맡길 수 있음 | `weapon:dispatching-parallel-agents` |

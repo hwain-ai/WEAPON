@@ -1,6 +1,6 @@
 # Task Reviewer Prompt Template 작성 기준
 
-task reviewer subagent를 `spawn_agent`로 시작할 때 이 template을 사용합니다. reviewer는 한 task의 diff를 읽고 두 가지를 판정합니다: 요구사항을 정확히 만족했는가, 그리고 코드가 잘 만들어졌는가.
+task reviewer subagent를 시작할 때 이 template을 사용합니다. reviewer는 한 task의 diff를 읽고 두 가지를 판정합니다: 요구사항을 정확히 만족했는가, 그리고 코드가 잘 만들어졌는가.
 
 **목적:** 구현이 task requirement와 일치하는지 확인하고, overbuild/underbuild/test gap/code quality 문제를 task 단위에서 잡습니다. 이것은 merge review가 아닙니다. broad whole-branch review는 모든 task가 끝난 뒤 별도로 수행합니다.
 
@@ -163,5 +163,5 @@ Subagent (general-purpose):
 - reviewer 결과는 spec verdict와 task quality verdict 둘 다 있어야 합니다.
 - spec gap과 quality finding은 하나의 fix dispatch에서 함께 처리할 수 있습니다.
 - fix 뒤에는 같은 reviewer template으로 re-review합니다.
-- 결과는 `wait_agent`로 받고 완료된 slot은 `close_agent`로 정리합니다.
-- subagent 결과 대기 도구명은 반드시 `wait_agent`를 사용합니다.
+- 결과를 받은 뒤 완료된 slot을 정리합니다.
+- 도구 이름은 실행 환경의 것을 씁니다. 대응표는 `weapon:using-weapon`의 `references/`에 있습니다.

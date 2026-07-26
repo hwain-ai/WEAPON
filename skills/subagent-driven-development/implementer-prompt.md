@@ -1,6 +1,6 @@
 # Implementer Subagent Prompt Template 작성 기준
 
-implementer subagent를 `spawn_agent`로 시작할 때 이 template을 사용합니다. `subagent`는 보조 agent이며, 별도 context로 한 task를 맡는 실행 단위입니다.
+implementer subagent를 시작할 때 이 template을 사용합니다. `subagent`는 보조 agent이며, 별도 context로 한 task를 맡는 실행 단위입니다.
 
 ```text
 Subagent (general-purpose):
@@ -144,5 +144,5 @@ Subagent (general-purpose):
 
 - 시작 전 BASE commit을 기록해 둡니다.
 - implementer가 DONE을 반환하면 `scripts/review-package BASE HEAD`로 diff package를 만듭니다.
-- 결과는 `wait_agent`로 받고 완료된 slot은 `close_agent`로 정리합니다.
-- subagent 결과 대기 도구명은 반드시 `wait_agent`를 사용합니다.
+- 결과를 받은 뒤 완료된 slot을 정리합니다.
+- 도구 이름은 실행 환경의 것을 씁니다. 대응표는 `weapon:using-weapon`의 `references/`에 있습니다.

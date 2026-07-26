@@ -70,7 +70,7 @@ docs/features/YYYY-MM-DD-fast-tasks-<batch-slug>/<batch-slug>-tasks.md
 - 모든 파일에 강제 change-history
 - 모든 위험 line에 강제 RISK 주석
 
-단, 위험 변경이 감지되면 최종 요약이나 tasks.md의 `Risk note`에 남깁니다. 빠르다는 이유로 위험을 숨기지 않습니다.
+단, 위험 변경이 감지되면 최종 요약이나 batch 문서의 `Risk note`에 남깁니다. 빠르다는 이유로 위험을 숨기지 않습니다.
 
 ## 병렬화 기준
 

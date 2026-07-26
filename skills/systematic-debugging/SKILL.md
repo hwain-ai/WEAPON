@@ -252,19 +252,6 @@ Phase 1을 완료하지 않았다면 fix를 제안할 수 없다.
 
 이 신호를 보면 멈추고 Phase 1로 돌아간다.
 
-## 흔한 합리화
-
-| 변명 | 현실 |
-|---|---|
-| "문제가 단순하니 절차가 필요 없음" | 단순한 issue에도 root cause가 있다. 절차는 단순 bug에 더 빠르다. |
-| "긴급하니 절차를 할 시간이 없음" | 체계적 debugging이 guess-and-check보다 빠르다. |
-| "이것만 먼저 해보고 나중에 조사" | 첫 fix가 전체 흐름을 만든다. 처음부터 제대로 한다. |
-| "fix 확인 후 test를 쓰겠다" | test 없는 fix는 남지 않는다. test-first가 증명한다. |
-| "여러 fix를 한 번에 하면 빠름" | 무엇이 작동했는지 분리할 수 없다. 새 bug를 만든다. |
-| "reference가 길어서 pattern만 적당히 적용" | 부분 이해는 bug를 보장한다. 끝까지 읽는다. |
-| "문제가 보였으니 바로 고치겠다" | symptom을 봤다는 것과 root cause를 이해했다는 것은 다르다. |
-| "2개 넘게 실패했지만 한 번만 더" | 3개 이상 실패는 architecture 문제 신호다. 또 fix하지 말고 pattern을 의심한다. |
-
 ## 빠른 참조(Quick Reference)
 
 | Phase | 핵심 활동 | 성공 기준 |
@@ -297,12 +284,3 @@ Phase 1을 완료하지 않았다면 fix를 제안할 수 없다.
 
 - **`weapon:test-driven-development`** - Phase 4 Step 1의 failing test 작성
 - **`weapon:verification-before-completion`** - 성공 주장 전 fix 검증
-
-## 실제 영향
-
-debugging session에서 반복 확인된 차이:
-
-- 체계적 접근: 15-30분 안에 fix
-- 무작위 fix 접근: 2-3시간의 thrashing(헛도는 반복)
-- first-time fix rate(첫 수정 성공률): 95% vs 40%
-- 새 bug 유입: 거의 없음 vs 흔함

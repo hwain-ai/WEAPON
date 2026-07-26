@@ -76,14 +76,14 @@ Wave 3: Task 5
 
 ### 4. Wave별로 subagent를 dispatch한다
 
-Codex multi-agent 환경에서는 같은 응답 안에 여러 `spawn_agent` 호출을 넣어 같은 wave를 병렬 실행합니다.
+같은 응답 안에서 subagent를 여러 개 시작해 같은 wave를 병렬 실행합니다.
 
 ```text
-spawn_agent: "Implement Task 1 ..."
-spawn_agent: "Implement Task 2 ..."
+subagent 시작: "Implement Task 1 ..."
+subagent 시작: "Implement Task 2 ..."
 ```
 
-결과는 `wait_agent`로 받고, 끝난 slot은 `close_agent`로 정리합니다. subagent 결과 대기 도구명은 반드시 `wait_agent`를 사용합니다.
+결과를 모두 받은 뒤 끝난 slot을 정리합니다. 실제 도구 이름은 `weapon:using-weapon`의 `references/` 대응표를 따릅니다.
 
 ### 5. Wave 끝에서 main agent가 검토한다
 
@@ -108,14 +108,16 @@ Blocked: Task 6 (Task 4에 의존)
 Next wave: Task 5만 진행
 ```
 
-## Codex 도구명 기준
+## 필요한 동작
 
-| 동작 | Codex 도구 |
+| 동작 | 설명 |
 |---|---|
-| subagent 시작 | `spawn_agent` |
-| subagent 결과 받기 | `wait_agent` |
-| 완료된 slot 정리 | `close_agent` |
-| 진행 상태 기록 | `update_plan` |
+| subagent 시작 | wave 안의 task마다 하나씩, 같은 응답에서 |
+| subagent 결과 받기 | wave 전체가 끝날 때까지 대기 |
+| 완료된 slot 정리 | 다음 wave 전에 정리 |
+| 진행 상태 기록 | 완료와 blocked를 추적 |
+
+실행 환경별 도구 이름은 `weapon:using-weapon`의 `references/claude-code-tools.md`와 `references/codex-tools.md`에 있습니다.
 
 ## 예시
 
@@ -147,7 +149,7 @@ Wave 1은 병렬 가능하지만, Task 3은 Task 1의 결과가 필요하므로 
 - wave 끝 검증 없이 다음 wave로 넘어가기.
 - main agent가 결과를 합치지 않고 종료하기.
 - 실패 task의 후행 task를 식별하지 않고 계속 진행하기.
-- `wait_agent`가 아닌 이름을 subagent 결과 대기 도구명으로 쓰기.
+- 실행 환경에 존재하지 않는 도구 이름을 그대로 쓰기.
 
 ## 완료 기준
 
@@ -158,4 +160,4 @@ Wave 하나는 다음을 모두 만족해야 완료입니다.
 3. 같은 wave 안의 파일/API 충돌이 없음을 확인했다.
 4. 필요한 test를 실행했다.
 5. BLOCKED task와 후행 차단 task를 기록했다.
-6. 완료된 subagent slot을 `close_agent`로 정리했다.
+6. 완료된 subagent slot을 정리했다.

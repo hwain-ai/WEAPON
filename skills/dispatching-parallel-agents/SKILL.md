@@ -72,16 +72,16 @@ subagent는 main agent의 기억을 읽지 못한다고 가정합니다. 필요�
 
 ### 3. 병렬로 dispatch한다
 
-Codex multi-agent 환경에서는 같은 응답에서 여러 `spawn_agent` 호출을 보내면 병렬 실행됩니다. 한 응답에 하나씩 보내면 순차 실행이 됩니다.
+같은 응답 안에서 subagent를 여러 개 시작하면 병렬 실행됩니다. 한 응답에 하나씩 보내면 순차 실행이 됩니다.
 
 ```text
-spawn_agent: "Fix agent-tool-abort.test.ts failures"
-spawn_agent: "Fix batch-completion-behavior.test.ts failures"
-spawn_agent: "Fix tool-approval-race-conditions.test.ts failures"
+subagent 시작: "Fix agent-tool-abort.test.ts failures"
+subagent 시작: "Fix batch-completion-behavior.test.ts failures"
+subagent 시작: "Fix tool-approval-race-conditions.test.ts failures"
 # 세 subagent가 동시에 실행된다.
 ```
 
-결과 수집은 `wait_agent`로 하고, 완료된 slot은 `close_agent`로 정리합니다. subagent 결과 대기 도구명은 반드시 `wait_agent`를 사용합니다.
+결과를 모두 받은 뒤 완료된 slot을 정리합니다. 실제 도구 이름은 실행 환경마다 다릅니다. `weapon:using-weapon`의 `references/claude-code-tools.md` 또는 `references/codex-tools.md`에서 대응표를 확인합니다.
 
 ### 4. main agent가 검토하고 통합한다
 
@@ -178,11 +178,11 @@ subagent가 완료되면 다음 순서로 확인합니다.
 - 같은 파일을 여러 subagent가 동시에 수정하게 하기.
 - subagent 결과를 검토 없이 그대로 받아들이기.
 - test 없이 다음 단계로 넘어가기.
-- `wait_agent`가 아닌 이름을 subagent 결과 대기 도구명으로 쓰기.
+- 실행 환경에 존재하지 않는 도구 이름을 그대로 쓰기.
 
 **항상 할 것:**
 
 - 독립성 기준을 먼저 설명한다.
 - prompt에 범위, 제약, 출력 형식을 적는다.
-- `spawn_agent` / `wait_agent` / `close_agent` 흐름을 사용한다.
+- 시작 -> 결과 수집 -> slot 정리 흐름을 지킨다.
 - main agent가 결과를 직접 통합한다.

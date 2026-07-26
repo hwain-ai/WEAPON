@@ -1,6 +1,6 @@
 {
   "name": "weapon",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "description": "Claude와 Codex에서 쓰는 한국어 우선 개발 workflow skill/plugin 패키지",
   "type": "module",
   "scripts": {

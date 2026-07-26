@@ -82,7 +82,7 @@ digraph process {
 }
 ```
 
-Codex multi-agent 환경에서는 implementer, reviewer, fixer를 `spawn_agent`로 시작하고, 결과를 `wait_agent`로 받은 뒤, 완료된 slot을 `close_agent`로 정리합니다.
+implementer, reviewer, fixer를 subagent로 시작하고, 결과를 받은 뒤 완료된 slot을 정리합니다. 실행 환경별 도구 이름은 `weapon:using-weapon`의 `references/claude-code-tools.md`와 `references/codex-tools.md`에 있습니다.
 
 ## 사전 계획 검토
 
@@ -267,7 +267,7 @@ Reviewer:
 - reviewer에게 무엇을 flag하지 말라고 지시.
 - diff file 없이 reviewer dispatch.
 - ledger가 complete로 표시한 task를 다시 dispatch.
-- `wait_agent`가 아닌 이름을 subagent 결과 대기 도구명으로 쓰기.
+- 실행 환경에 존재하지 않는 도구 이름을 그대로 쓰기.
 
 **항상 할 것:**
 
@@ -275,7 +275,7 @@ Reviewer:
 - BASE commit을 기록하고 review package를 만든다.
 - status별 처리 규칙을 따른다.
 - progress ledger를 업데이트한다.
-- 완료된 subagent slot은 `close_agent`로 정리한다.
+- 완료된 subagent slot은 정리한다.
 
 ## 연동 Skill
 

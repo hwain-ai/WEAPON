@@ -1,7 +1,7 @@
 {
   "name": "weapon",
   "description": "한국어 우선 개발 workflow 패키지: 계획, TDD, 빠른 task 묶음, subagent 분업, Ralph Loop, worktree merge-back",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "author": {
     "name": "immortal0900"
   },
