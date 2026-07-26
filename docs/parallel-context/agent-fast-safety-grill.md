@@ -18,8 +18,7 @@
 - `skills/fast-tasks/SKILL.md`
 - `skills/risk-annotation/SKILL.md`
 - `skills/change-history/SKILL.md`
-- `skills/grill-me/SKILL.md`
-- `skills/grill-with-docs/SKILL.md`
+- `skills/grill-me/SKILL.md` (grill-with-docs는 이후 grill-me로 흡수·삭제됨)
 
 ## 목표
 
