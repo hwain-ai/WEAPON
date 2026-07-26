@@ -4,8 +4,7 @@
 
 아래 파일만 수정한다.
 
-- `skills/dispatching-parallel-agents/SKILL.md`
-- `skills/subagent-driven-development/SKILL.md`
+- `skills/subagent-driven-development/SKILL.md` (dispatching-parallel-agents는 이후 wave-subagent-execution에 흡수·삭제됨)
 - `skills/subagent-driven-development/implementer-prompt.md`
 - `skills/subagent-driven-development/task-reviewer-prompt.md`
 - `skills/finishing-a-development-branch/SKILL.md`

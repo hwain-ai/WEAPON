@@ -27,8 +27,8 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 | spec이 바뀌어 기존 문서 계층에 전파해야 함 | `weapon:prd-spec` 문서 맞추기 모드 (`/prd-spec sync`) |
 | 계획을 구현해야 함 | `weapon:executing-plans` |
 | 작은 task 여러 개를 빠르게 처리 | `weapon:fast-tasks` |
-| 독립 task를 나눠 맡길 수 있음 | `weapon:dispatching-parallel-agents` |
-| subagent 기반 구현 계획 | `weapon:subagent-driven-development` 또는 `weapon:wave-subagent-execution` |
+| 계획을 subagent로 순차 실행 (task마다 검토) | `weapon:subagent-driven-development` |
+| 독립 task나 독립 실패를 subagent로 병렬 실행 | `weapon:wave-subagent-execution` |
 | 버그 원인 추적 | `weapon:systematic-debugging` |
 | 테스트 먼저 필요한 구현 | `weapon:test-driven-development` |
 | 작업 완료 전 검증 | `weapon:verification-before-completion` |

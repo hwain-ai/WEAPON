@@ -36,7 +36,7 @@ Codex는 cross-runtime path인 **`~/.agents/skills/`**도 읽을 수 있습니�
 
 ## Subagent 실행에는 Multi-Agent 지원 필요
 
-`dispatching-parallel-agents`, `subagent-driven-development`, `wave-subagent-execution` 같은 skill을 쓰려면 Codex multi-agent 기능이 필요합니다.
+`subagent-driven-development`, `wave-subagent-execution` 같은 skill을 쓰려면 Codex multi-agent 기능이 필요합니다.
 
 `~/.codex/config.toml` 예시:
 
