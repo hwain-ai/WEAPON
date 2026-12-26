@@ -132,9 +132,7 @@ python scripts/ralph_worktree_wave_state.py add-lane \
 
 ### 5. Worktree 생성과 subagent dispatch
 
-`using-git-worktrees` 기준을 따릅니다.
-
-- 이미 linked worktree이면 새로 만들지 않습니다.
+- `git worktree list --porcelain`과 `git status --short --branch`로 각 작업 폴더와 브랜치, 기존 변경을 대조합니다. 해당 작업용 폴더가 있으면 재사용하고, 다른 작업과 폴더를 공유하지 않습니다.
 - native worktree tool이 있으면 우선합니다.
 - 없으면 `git worktree add`를 fallback으로 씁니다.
 - `.worktrees/` 또는 `worktrees/`가 project-local이면 ignore 여부를 확인합니다.

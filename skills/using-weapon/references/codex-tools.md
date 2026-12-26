@@ -66,7 +66,7 @@ BRANCH=$(git branch --show-current)
 - `GIT_DIR != GIT_COMMON`: linked worktree일 가능성이 큼. submodule guard도 확인합니다.
 - `BRANCH`가 비어 있음: detached HEAD. branch/push/PR workflow에 제약이 있습니다.
 
-세부 처리는 `using-git-worktrees`와 `finishing-a-development-branch`를 따릅니다.
+`git worktree list`와 `git status --short --branch`로 실제 작업 경로와 기존 변경을 대조합니다. 이미 격리된 폴더는 재사용하고, 작업 종료 시 `finishing-a-development-branch`를 따릅니다.
 
 ## Codex App 마무리
 

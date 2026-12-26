@@ -72,6 +72,6 @@ blocker를 억지로 밀어붙이지 않는다. 멈추고 묻는다.
 
 **필수 workflow skill:**
 
-- **`weapon:using-git-worktrees`** - 격리 workspace를 보장한다. 새로 만들거나 기존 상태를 확인한다.
+- `git status --short --branch`와 `git worktree list`로 기존 작업을 확인한다. 격리된 폴더가 있으면 재사용하고, 작업 분리가 필요하면 사용자가 허용한 방식으로 준비한다.
 - **`weapon:prd-spec`** - 이 skill이 실행할 plan을 만든다.
 - **`weapon:finishing-a-development-branch`** - 모든 task 이후 개발 branch를 마무리한다.

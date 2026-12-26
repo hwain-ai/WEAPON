@@ -5,7 +5,7 @@ implementer subagent를 시작할 때 이 template을 사용합니다. `subagent
 ```text
 Subagent (general-purpose):
   description: "Task N 구현: [task name]"
-  model: [MODEL - REQUIRED: SKILL.md의 Model Selection에 따라 명시.
+  model: [MODEL - REQUIRED: SKILL.md의 모델 선택에 따라 명시.
          생략하면 session 기본 model을 상속해 비용이 조용히 커질 수 있음]
   prompt: |
     당신은 Task N을 구현합니다: [task name]

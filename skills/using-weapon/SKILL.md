@@ -29,7 +29,8 @@ Weapon은 한국어를 기본 언어로 쓰는 개발 workflow skill 모음입�
 | 작은 task 여러 개를 빠르게 처리 | `weapon:fast-tasks` |
 | 계획을 subagent로 순차 실행 (task마다 검토) | `weapon:subagent-driven-development` |
 | 독립 task나 독립 실패를 subagent로 병렬 실행 | `weapon:wave-subagent-execution` |
-| 버그 원인 추적 | `weapon:systematic-debugging` |
+| 버그 원인 추적과 위험 기록 | `code-design-principles`가 있으면 적용한다. 실패를 재현하고 원인 가설을 하나씩 검증한 뒤 수정 전후를 비교한다. 주요 위험과 대응을 주석이나 작업 요약에 남긴다. |
+| 변경 이력 | `okf`로 관리하는 문서 묶음이면 해당 이력을 갱신한다. 그 밖에는 기존 문서나 요약에 날짜·이유·범위·검증 결과를 적는다. |
 | 테스트 먼저 필요한 구현 | `weapon:test-driven-development` |
 | 작업 완료 전 검증 | `weapon:verification-before-completion` |
 | worktree에서 parent로 머지 | `weapon:worktree-merge-back` |

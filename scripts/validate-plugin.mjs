@@ -68,8 +68,9 @@ const requiredSkills = [
   "prd-spec",
   "executing-plans",
   "fast-tasks",
-  "risk-annotation",
-  "change-history",
+  "finishing-a-development-branch",
+  "requesting-code-review",
+  "test-driven-development",
   "grill-me",
   "worktree-merge-back",
   "wave-subagent-execution",
@@ -83,7 +84,11 @@ for (const skill of requiredSkills) {
   check(existsSync(join(root, "skills", skill, "SKILL.md")), `필수 skill 누락: ${skill}`);
 }
 
-check(!existsSync(join(root, "skills", "grilling", "SKILL.md")), "grilling skill은 grill-me로 통일되어야 합니다.");
+for (const name of readdirSync(join(root, "skills"))) {
+  if (existsSync(join(root, "skills", name, "SKILL.md"))) {
+    check(requiredSkills.includes(name), `배포 목록과 일치하지 않는 skill: ${name}`);
+  }
+}
 
 const requiredCommands = [
   "using-weapon",
@@ -188,6 +193,11 @@ for (const path of allTextFiles) {
 for (const path of markdownFiles) {
   const text = readFileSync(path, "utf8");
   const dir = dirname(path);
+  if (!relative(root, path).replaceAll("\\", "/").startsWith("docs/parallel-context/")) {
+    for (const [, name] of text.matchAll(/\bweapon:([a-z][a-z0-9-]*)/g)) {
+      check(requiredSkills.includes(name), `${relative(root, path)}의 skill 참조가 없습니다: weapon:${name}`);
+    }
+  }
   const links = text.matchAll(/\[[^\]]+\]\(([^)]+\.md)(#[^)]+)?\)/g);
   for (const match of links) {
     const target = match[1];

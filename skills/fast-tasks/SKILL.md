@@ -67,10 +67,10 @@ docs/features/YYYY-MM-DD-fast-tasks-<batch-slug>/<batch-slug>-tasks.md
 - 별도 PRD
 - 별도 tech-design
 - 별도 implementation-plan
-- 모든 파일에 강제 change-history
+- 모든 파일에 일괄 추가하는 변경 이력
 - 모든 위험 line에 강제 RISK 주석
 
-단, 위험 변경이 감지되면 최종 요약이나 batch 문서의 `Risk note`에 남깁니다. 빠르다는 이유로 위험을 숨기지 않습니다.
+변경 이유·범위와 검증 결과는 작업 문서나 요약에 한 번만 기록합니다. 위험이 있으면 영향과 대응을 `Risk note`에 덧붙입니다. `okf`로 관리하는 문서 묶음을 수정했다면 해당 이력을 갱신합니다.
 
 ## 병렬화 기준
 

@@ -6,7 +6,7 @@
 | Command | 사용자가 `/`로 직접 부르는 짧은 진입점 (Codex는 `$`) | `/using-weapon`, `/fast-tasks`, `/grill-me` |
 | Hook | 이벤트 때 자동으로 실행되는 연결 장치 | 현재 Weapon에는 등록된 hook이 없음 |
 | Subagent | 큰 작업을 나눠 맡기는 별도 agent | `subagent-driven-development` |
-| Worktree | 같은 git repo를 별도 폴더에서 병렬 작업하는 방식 | `using-git-worktrees`, `worktree-merge-back` |
+| Worktree | 같은 git repo를 별도 폴더에서 병렬 작업하는 방식 | `ralph-worktree-wave`, `worktree-merge-back` |
 | DAG | task 사이의 선후 관계를 표시한 의존 그래프 | `/fast-tasks`의 병렬화 계획 |
 | Wave | DAG에서 동시에 처리해도 되는 task 묶음 | `wave-subagent-execution` |
 | TDD | 테스트를 먼저 만들고 구현하는 개발 방식 | `test-driven-development` |
@@ -39,6 +39,11 @@ Weapon은 모든 작업을 자동으로 병렬 처리하지 않습니다.
 | 위험 관리 | 요약 risk note 중심 | TDD, review, risk/change 기록 강화 |
 
 작은 일은 `/fast-tasks`, 되돌리기 어려운 일은 full workflow를 쓰면 됩니다.
+
+## 원인 조사와 변경 기록
+
+- 개인 스킬 `code-design-principles`를 쓸 수 있으면 버그 조사와 위험 기록에 활용합니다. 따로 설치하지 않은 환경에서도 실패를 재현하고 원인 가설 하나씩 검증한 뒤 같은 조건에서 수정 결과를 확인합니다. 호환성·보안·동시성·데이터 손실 위험은 영향을 받는 곳과 대응 방법을 코드 주석이나 작업 문서에 남깁니다.
+- `okf`로 관리하는 문서 묶음은 해당 스킬로 이력을 갱신합니다. 그 밖의 경우 기존 계획 문서나 작업 요약에 날짜, 변경 이유와 범위, 검증 결과와 남은 위험을 기록합니다. 작은 작업 때문에 별도 문서를 만들 필요는 없습니다.
 
 ## `/grill-me`는 무엇이 다른가
 
